@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 const WellProgress = ({ percentage }) => {
-    const [showTooltip, setShowTooltip] = useState(false);
+    const [firstVisit] = useState(() => !localStorage.getItem('wcm_progress_help'));
+    const [showTooltip, setShowTooltip] = useState(firstVisit);
     useEffect(() => {
-        if (!localStorage.getItem('wcm_progress_help')) {
-            setShowTooltip(true);
-            setTimeout(() => { setShowTooltip(false); localStorage.setItem('wcm_progress_help', 'true'); }, 5000);
-        }
-    }, []);
+        if (!firstVisit) return;
+        const timer = setTimeout(() => {
+            setShowTooltip(false);
+            localStorage.setItem('wcm_progress_help', 'true');
+        }, 5000);
+        return () => clearTimeout(timer);
+    }, [firstVisit]);
     return (
         <div className="fixed top-24 right-4 z-40 flex flex-col items-end pointer-events-none">
             <div className={`mb-2 bg-blue-600 text-white text-[10px] p-2 rounded-lg shadow-xl max-w-[150px] text-center transition-opacity duration-500 ${showTooltip ? 'opacity-100' : 'opacity-0'}`}>Fill your Well to 100% by digging deep.</div>
