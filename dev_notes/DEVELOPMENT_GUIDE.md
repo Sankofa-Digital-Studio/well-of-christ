@@ -7,9 +7,9 @@ This document outlines the technical architecture and coding standards for The W
 The app follows a Modular Monolith pattern on the frontend.
 
 View Layer: React Functional Components.
-Data Layer: Static JSON (src/data/manualData.js) serving as an immutable database.
+Data Layer: Static lesson content in src/data/manual-data.js.
 State Layer: React Context (AppContext) managing global themes, language, and navigation state.
-Persistence: localStorage is used to save user progress (Reflections, Notes, Research) to ensure data privacy and offline capability without a backend.
+Persistence: localStorage is used to save user progress (Reflections, Notes, Research) in the current browser and origin. A domain change creates a separate storage origin.
 
 2. ## Folder Structure
 
@@ -21,14 +21,14 @@ src/
 ├── data/             # Static Content & Translations
 └── index.css         # Global Styles & Tailwind Directives
 
-3. ## Core ConceptsThe "Lesson Reader" Engine
+3. ## Lesson Reader
 
-The LessonReader.jsx component is the heart of the app. It takes a lesson object and iterates through its content array. It uses a Switch Statement to render different block types (text, scripture, reflection, research-task, etc.).
+The src/components/layout/lesson-reader.jsx component is the heart of the app. It takes a lesson object and iterates through its content array. It uses a Switch Statement to render different block types (text, scripture, reflection, research-task, etc.).
 
 ## Adding New Block Types: To add a new type of content (e.g., "Video"), you must:
 
 a. Create the component in components/content/.
-b. Import it into LessonReader.jsx.
+b. Import it into src/components/layout/lesson-reader.jsx.
 c. Add a case 'video': to the switch statement.
 
 ## Theming System
@@ -49,6 +49,10 @@ Hooks: Always extract complex logic into custom hooks or Context.
 Tailwind: Use utility classes. Avoid inline styles.
 Clean Code: Comments should explain why, not what.
 
-5. ## DeploymentThe app is optimized for Vercel.
+## Local verification
 
-Push to dev branch for preview.Push to main branch for production.
+Follow the [quick start](../README.md#quick-start). Install with npm ci --include=dev using the committed lockfile. The fix-wcm-env.ps1 script rewrites project files and is unnecessary for normal setup. Run npm run lint, npm run build, and npm run preview -- --host 127.0.0.1.
+
+## Hosting
+
+The local Vite build uses npm run build and emits dist. Verify the hosting project, Git connection, production branch, root, Node version, build settings and domain in the provider dashboard before making changes. Obtain approval before pushing because a branch push may trigger a preview deployment.

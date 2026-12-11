@@ -4,7 +4,7 @@
 
 ## Overview
 
-The Well of Christ (WCM) is a progressive web application (PWA) designed as a digital discipleship manual. It transforms static theological notes into an interactive "Kingdom Dashboard." The app guides users from "Milk to Meat" through 17 thematic zones, fostering intimacy with God through interactive study, prayer, and reflection.
+The Well of Christ (WCM) is a browser-based application designed as a digital discipleship manual. It transforms static theological notes into an interactive "Kingdom Dashboard." The app guides users from "Milk to Meat" through 17 thematic zones, fostering intimacy with God through interactive study, prayer, and reflection.
 
 ## Key Features
 
@@ -16,42 +16,34 @@ Kingdom UI: A "Spectacular" aesthetic using Glassmorphism, Royal Colors (Gold/Sl
 
 Localization: Fully bilingual (English / Sesotho).
 
-Offline-First Architecture: Built on React + Vite for speed and persistence via LocalStorage.
+Progress is stored in this browser for the current site origin. A different browser, device, or hostname has its own saved data. The app has no service worker or web app manifest.
 
-## Quick Start
+## Quick start
 
-Clone the repository:
+Use Node 24 for the verified Windows setup.
 
-git clone [https://github.com/your-repo/well-of-christ.git](https://github.com/your-repo/well-of-christ.git)
+~~~sh
+git clone https://github.com/Sankofa-Digital-Studio/well-of-christ.git
 cd well-of-christ
-
-
-## Install dependencies:
-
-npm install
-
-
-## Run development server:
-
+npm ci --include=dev
 npm run dev
+~~~
 
+Run lint and build, then preview the built site locally.
 
-## Build for production:
-
+~~~sh
+npm run lint
 npm run build
+npm run preview -- --host 127.0.0.1
+~~~
 
+## Tech stack
 
-## Tech Stack
-
-Framework: React 18 + Vite
-
-Styling: Tailwind CSS + Custom "Royal" Theme
-
-Icons: Lucide React
-
-State: React Context API + LocalStorage Persistence
+- React and React DOM ^19.2.0 (lockfile 19.2.3)
+- Vite ^7.2.4 (lockfile 7.3.1)
+- Tailwind CSS, Lucide React, React Context and browser localStorage
 
 ## Project Lead
 
-Designed and developed by Sanfoka Digital.
+Designed and developed by Sankofa Digital.
 Lead developer - Ntula Otto Thoso
