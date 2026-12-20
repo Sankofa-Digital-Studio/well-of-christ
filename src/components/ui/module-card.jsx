@@ -33,7 +33,7 @@ const ModuleCard = ({ module, onClick }) => {
                 <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-1">
                     {module.subtitle}
                 </p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 line-clamp-2 font-serif leading-relaxed opacity-0 group-hover:opacity-100 transition-opacity duration-300 h-0 group-hover:h-auto">
+                <p className="text-xs text-slate-400 dark:text-slate-500 font-serif leading-relaxed">
                     {module.description}
                 </p>
             </div>

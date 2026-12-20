@@ -3,43 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="The Well of Christ: read the Kingsmen devotional, study the Kingdom Manual, and explore connections in the Neural Map.">
-  <title>Well of Christ · Study</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23183c35'/%3E%3Cpath d='M32 10v38M17 24h30M12 50h40' stroke='%23e1be79' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <meta name="description" content="A reading room from Well of Christ Ministry. Read with Kingsmen, work through the Kingdom Manual, or follow a theme in the Neural Map.">
+  <title>The Reading Room · Well of Christ</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23172238'/%3E%3Cpath d='M32 11v39M17 25h30' stroke='%23dbab70' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <style>
+    #boot{position:fixed;inset:0;z-index:9600;display:grid;place-content:center;justify-items:center;gap:16px;background:#142033;color:#fff4df;font:600 16px/1.5 system-ui;text-align:center}
+    #boot::before{content:"";width:32px;height:32px;border-radius:50%;border:3px solid #384b66;border-top-color:#ebbd80;animation:boot-turn .8s linear infinite}
+    @keyframes boot-turn{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){#boot::before{animation:none}}
+  </style>
 </head>
-<body>
-  <a class="skip" id="skip" href="#main">Skip to content</a>
-  <header class="study-header">
-    <div class="head">
-      <a class="brand" href="#kingsmen">
-        <span class="mark" aria-hidden="true">&#x271D;&#xFE0E;</span>
-        <span><strong>Well of Christ</strong><small>Devotional &amp; study</small></span>
-      </a>
-      <button id="theme" type="button" aria-label="Switch colour theme">Dark mode</button>
-    </div>
-    <nav class="study-nav" aria-label="Main navigation">
-      <a href="#kingsmen" data-section="kingsmen">Kingsmen</a>
-      <a href="#manual" data-section="manual">Kingdom Manual</a>
-      <a href="#map" data-section="map">Neural Map</a>
-    </nav>
-  </header>
-  <div id="study-layout" class="layout">
-    <nav class="sidebar" aria-label="Kingsmen study tools" id="nav">
-      <button data-view="week">Devotional week</button><button data-view="well">The Well</button>
-      <button data-view="themes">Themes</button><button data-view="scriptures">Scriptures</button>
-      <button data-view="practice">Study practice</button><button data-view="studio">Word studio</button>
-      <button data-view="saved">Saved studies <span id="count"></span></button>
-    </nav>
-    <main id="main" class="workspace" tabindex="-1"></main>
-  </div>
-  <main id="manual-view" tabindex="-1" hidden></main>
-  <footer class="study-footer">
-    <p>Well of Christ Ministry · Scripture references and study tools. Reflections are stored in this browser, not sent to a server. Avoid entering confidential details on shared devices.</p>
-    <nav aria-label="Study shortcuts">
-      <a href="#kingsmen">Kingsmen</a><a href="#manual">Kingdom Manual</a><a href="#map">Neural Map</a>
-    </nav>
-  </footer>
-  <div id="announce" class="status" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./src/main.jsx"></script>
-</body>
+<body><div id="boot" role="status" aria-busy="true">Opening the Reading Room</div><noscript><style>#boot{display:none}</style><p>Enable JavaScript to use the Reading Room.</p></noscript><div id="study-root"></div><script type="module" src="./src/main.jsx"></script></body>
 </html>

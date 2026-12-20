@@ -1,12 +1,8 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.jsx'
-import './index.css'
-import './kingsmen/style.css'
-import './kingsmen/app.js'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import ReadingRoom from './ReadingRoom.jsx';
+import './index.css';
+import './kingsmen/style.css';
+import './reading-room.css';
 
-ReactDOM.createRoot(document.getElementById('manual-view')).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+ReactDOM.createRoot(document.getElementById('study-root')).render(<ReadingRoom />);
