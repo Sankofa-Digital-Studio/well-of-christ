@@ -11,3 +11,17 @@ const well=JSON.parse(readFileSync(new URL('../src/kingsmen/well-guide.json',imp
 const themeBy=Object.fromEntries(d.themes.map(t=>[t.id,t]));
 test('Well guide preserves the source structure and maps only existing themes',()=>{assert.deepEqual(well.zones.map(z=>z.id),['foundation','intimacy','warfare','library']);assert.deepEqual(well.chapters.map(c=>c.id),['courage','return','glory','servant','challenge']);assert.deepEqual(well.slides.map(s=>s.n),Array.from({length:20},(_,i)=>i+1));assert.equal(new Set(well.chapters.map(c=>c.id)).size,5);for(const item of [...well.zones,...well.chapters]){assert.ok(item.themes.length);assert.equal(new Set(item.themes).size,item.themes.length);item.themes.forEach(id=>assert.ok(themeBy[id]));item.slides.forEach(n=>assert.ok(n>=1&&n<=20))}well.chapters.forEach((c,i)=>{assert.ok(c.seconds>0&&c.seconds<515);if(i)assert.ok(c.seconds>well.chapters[i-1].seconds);c.zones.forEach(id=>assert.ok(well.zones.some(z=>z.id===id)))})});
 test('guide renders all movements, source notes and bidirectional study links',()=>{const escape=v=>String(v);well.chapters.forEach((chapter,i)=>{const html=renderWell(well,themeBy,i,escape);assert.ok(html.includes(chapter.title));assert.ok(html.includes(chapter.question));assert.ok(html.includes('aria-pressed="true"'));assert.ok(html.includes('Review all 20 slide references'));chapter.themes.forEach(id=>{assert.ok(html.includes('data-theme-id="'+id+'"'));assert.ok(relatedChapters(well,id).includes(chapter))})});assert.ok(renderWell(well,themeBy,0,escape).includes('data-well-chapter="-1" disabled'));assert.ok(renderWell(well,themeBy,4,escape).includes('data-well-chapter="5" disabled'))});
+
+test('study workspace has one shell and a compatibility redirect', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const [entry, legacy] = await Promise.all(
+    ['index.html', 'ministry.html'].map(path => readFile(new URL('../' + path, import.meta.url), 'utf8')),
+  );
+  for (const section of ['kingsmen', 'manual', 'map']) {
+    assert.match(entry, new RegExp('href="#' + section + '" data-section="' + section + '"'));
+  }
+  assert.equal((entry.match(/<script type="module"/g) || []).length, 1);
+  assert.match(entry, /id="manual-view" tabindex="-1" hidden/);
+  assert.match(legacy, /url=\.\/#manual/);
+  assert.doesNotMatch(legacy, /<script\b/);
+});

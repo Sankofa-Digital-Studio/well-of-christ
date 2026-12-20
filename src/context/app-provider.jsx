@@ -4,9 +4,6 @@ import { translations } from '../data/translations';
 import { manualData } from '../data/manual-data';
 
 export const AppProvider = ({ children }) => {
-    // Theme Management
-    const [theme, setTheme] = useState(localStorage.getItem('wcm_theme') || 'dark');
-    
     // Language Management
     const [lang, setLang] = useState(localStorage.getItem('wcm_lang') || 'en');
     
@@ -16,17 +13,6 @@ export const AppProvider = ({ children }) => {
     
     // Active Lesson State
     const [activeLessonId, setActiveLessonId] = useState(localStorage.getItem('wcm_active_lesson') || null);
-
-    // Effects for Persistence
-    useEffect(() => {
-        const root = window.document.documentElement;
-        if (theme === 'dark') {
-            root.classList.add('dark');
-        } else {
-            root.classList.remove('dark');
-        }
-        localStorage.setItem('wcm_theme', theme);
-    }, [theme]);
 
     useEffect(() => {
         localStorage.setItem('wcm_lang', lang);
@@ -69,7 +55,6 @@ export const AppProvider = ({ children }) => {
 
     return (
         <AppContext.Provider value={{ 
-            theme, setTheme, 
             lang, setLang, 
             selectedZones, setSelectedZones, 
             focusMode, setFocusMode, 

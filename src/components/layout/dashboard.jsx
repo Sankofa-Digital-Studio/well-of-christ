@@ -53,7 +53,7 @@ const Dashboard = () => {
     }
 
     return (
-        <main className="max-w-7xl mx-auto px-4 pb-32 pt-8">
+        <div className="max-w-7xl mx-auto px-4 pb-32 pt-8">
             
             {/* 1. Permanent Views (Thread & Genesis) */}
             {/* Hidden if Focus Mode is ON and zones are selected */}
@@ -92,7 +92,7 @@ const Dashboard = () => {
                 )}
             </div>
             
-        </main>
+        </div>
     );
 };
 

@@ -1,7 +1,5 @@
-import {React, useState} from "react";
-import { MapPin, Clock, Heart, Mail, Users } from 'lucide-react';
+import { MapPin, Clock, Mail, Users } from 'lucide-react';
 import FooterAccordion from "../ui/footer-accordion";
-import DonateModal from "../content/donate-modal";
 import ArrowUpRight from "../ui/arrow-up-right";
 
 const FacebookIcon = ({ className }) => (
@@ -52,7 +50,6 @@ const TikTokIcon = ({ className }) => (
 );
 
 const Footer = () => {
-    const [isDonateOpen, setIsDonateOpen] = useState(false);
 
     return (
         <>
@@ -182,21 +179,7 @@ const Footer = () => {
                                         </div>
                                     </div>
 
-                                    {/* Giving Section */}
-                                    <div className="relative">
-                                        <div className="text-center mb-5">
-                                            <p className="text-xs text-slate-900 dark:text-white uppercase tracking-widest font-bold mb-1">Sow into the Kingdom</p>
-                                            <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">"Each of you should give what you have decided in your heart..." — 2 Cor 9:7</p>
-                                        </div>
-                                        <button 
-                                            onClick={() => setIsDonateOpen(true)}
-                                            className="group w-full py-4 bg-gradient-to-r from-slate-900 to-slate-800 dark:from-white dark:to-slate-200 text-white dark:text-black font-bold text-xs uppercase tracking-widest rounded-xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all flex items-center justify-center gap-3 relative overflow-hidden"
-                                        >
-                                            <div className="absolute inset-0 bg-gold-400/20 group-hover:translate-x-full transition-transform duration-700"></div>
-                                            <Heart className="w-4 h-4 text-gold-500 dark:text-gold-600 fill-current" /> 
-                                            <span>Tithe / Offering / Seed</span>
-                                        </button>
-                                    </div>
+                                    <p className="text-sm text-slate-600 dark:text-slate-300">Giving is unavailable in this preview.</p>
                                 </div>
                             </FooterAccordion>
                         </div>
@@ -211,7 +194,6 @@ const Footer = () => {
                 </div>
             </footer>
             
-            <DonateModal isOpen={isDonateOpen} onClose={() => setIsDonateOpen(false)} />
         </>
     );
 };

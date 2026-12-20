@@ -1,5 +1,45 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Kingsmen of the Well of Christ Ministry: weekly Scripture, reflection and connected study."><meta name="theme-color" content="#183c35"><title>Kingsmen | Devotional &amp; Study</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23183c35'/%3E%3Cpath d='M32 10v38M17 24h30M12 50h40' stroke='%23e1be79' stroke-width='4' fill='none'/%3E%3C/svg%3E"><link rel="stylesheet" href="./src/kingsmen/style.css"></head>
-<body><a class="skip" href="#main">Skip to study</a><header><div class="head"><div class="brand"><span class="mark" aria-hidden="true">✝</span><div><strong>Kingsmen</strong><small>Well of Christ Ministry · Devotional &amp; Study</small></div></div><button id="theme" aria-label="Switch colour theme">Dark mode</button></div></header>
-<div class="layout"><nav class="sidebar" aria-label="Study workspaces" id="nav"><button data-view="week" aria-current="page">Devotional week</button><button data-view="well">The Well</button><button data-view="themes">Themes</button><button data-view="map">Neural map</button><button data-view="scriptures">Scriptures</button><button data-view="practice">Study practice</button><button data-view="studio">Word studio</button><button data-view="saved">Saved studies <span id="count"></span></button><small class="muted">Read · reflect · pray · share</small></nav><main id="main" class="workspace" tabindex="-1"></main></div><footer><p>Public study edition · Scripture references from the Kingsmen archive. Interpretive links are study prompts, not proof. Reflections are stored in this browser, not transmitted. Avoid entering confidential details on shared devices. <a href="./ministry.html">Kingdom Manual</a>.</p></footer><div id="announce" class="status" role="status" aria-live="polite" hidden></div>
-<script type="module" src="./src/kingsmen/app.js"></script></body></html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="The Well of Christ: read the Kingsmen devotional, study the Kingdom Manual, and explore connections in the Neural Map.">
+  <title>Well of Christ · Study</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23183c35'/%3E%3Cpath d='M32 10v38M17 24h30M12 50h40' stroke='%23e1be79' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" id="skip" href="#main">Skip to content</a>
+  <header class="study-header">
+    <div class="head">
+      <a class="brand" href="#kingsmen">
+        <span class="mark" aria-hidden="true">&#x271D;&#xFE0E;</span>
+        <span><strong>Well of Christ</strong><small>Devotional &amp; study</small></span>
+      </a>
+      <button id="theme" type="button" aria-label="Switch colour theme">Dark mode</button>
+    </div>
+    <nav class="study-nav" aria-label="Main navigation">
+      <a href="#kingsmen" data-section="kingsmen">Kingsmen</a>
+      <a href="#manual" data-section="manual">Kingdom Manual</a>
+      <a href="#map" data-section="map">Neural Map</a>
+    </nav>
+  </header>
+  <div id="study-layout" class="layout">
+    <nav class="sidebar" aria-label="Kingsmen study tools" id="nav">
+      <button data-view="week">Devotional week</button><button data-view="well">The Well</button>
+      <button data-view="themes">Themes</button><button data-view="scriptures">Scriptures</button>
+      <button data-view="practice">Study practice</button><button data-view="studio">Word studio</button>
+      <button data-view="saved">Saved studies <span id="count"></span></button>
+    </nav>
+    <main id="main" class="workspace" tabindex="-1"></main>
+  </div>
+  <main id="manual-view" tabindex="-1" hidden></main>
+  <footer class="study-footer">
+    <p>Well of Christ Ministry · Scripture references and study tools. Reflections are stored in this browser, not sent to a server. Avoid entering confidential details on shared devices.</p>
+    <nav aria-label="Study shortcuts">
+      <a href="#kingsmen">Kingsmen</a><a href="#manual">Kingdom Manual</a><a href="#map">Neural Map</a>
+    </nav>
+  </footer>
+  <div id="announce" class="status" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./src/main.jsx"></script>
+</body>
+</html>
