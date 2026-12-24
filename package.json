@@ -1,13 +1,14 @@
 {
   "name": "well-of-christ",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/kingsmen-data.test.mjs tests/leadership.test.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.1.18",

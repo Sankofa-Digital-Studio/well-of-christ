@@ -28,3 +28,9 @@ The public dataset is a restricted projection of the original HTML: 23 themes, 1
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
 
 Run `node --test tests/kingsmen-data.test.mjs`, `npm run lint` and `npm run build`. Licence remains pending owner approval.
+
+## Leadership Companion
+
+Open /leadership/ for the sign-in screen. The directory and RSVP integration require a separately configured server API. See [operator setup](ops/leadership/README.md). Never add contact records or private study material to the public build.
+
+Run npm test for the public study and leadership access tests. The production URL is https://well-of-christ.vercel.app.

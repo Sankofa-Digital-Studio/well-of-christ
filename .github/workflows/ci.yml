@@ -2,7 +2,7 @@ name: Quality gates
 on:
   pull_request:
   push:
-    branches: [main, "integration/**"]
+    branches: [main, dev, preview, "integration/**"]
 permissions:
   contents: read
 concurrency:
@@ -19,7 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --check src/kingsmen/app.js
-      - run: node --test tests/kingsmen-data.test.mjs
+      - run: npm test
       - run: npm run build
   lint:
     runs-on: ubuntu-latest
