@@ -6,3 +6,6 @@ import './kingsmen/style.css';
 import './reading-room.css';
 
 ReactDOM.createRoot(document.getElementById('study-root')).render(<ReadingRoom />);
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/study-sw.js').catch(()=>console.warn('Offline study unavailable'))
+}

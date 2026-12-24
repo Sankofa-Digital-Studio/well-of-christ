@@ -27,3 +27,18 @@ test('study workspace has one shell and a compatibility redirect', async () => {
   assert.match(legacy, /url=\.\/#manual/);
   assert.doesNotMatch(legacy, /<script\b/);
 });
+
+test('map chronology and verse filter match the pilot archive',()=>{
+  assert.deepEqual(d.themes.map(t=>t.start),d.themes.map(t=>t.start).sort());
+  assert.equal(d.edges.filter(e=>e.sharedVerses.length).length,9);
+  assert.equal(new Set(d.edges.map(e=>[e.source,e.target].sort().join('/'))).size,94);
+});
+test('pilot installation opens the map and keeps leadership out of the study shell',()=>{
+  const manifest=JSON.parse(readFileSync(new URL('../public/study.webmanifest',import.meta.url)));
+  assert.equal(manifest.start_url,'/#map');
+  assert.equal(manifest.display,'standalone');
+  for(const icon of manifest.icons){
+    const image=readFileSync(new URL('../public'+icon.src,import.meta.url));
+    assert.equal(image.readUInt32BE(16)+'x'+image.readUInt32BE(20),icon.sizes);
+  }
+});

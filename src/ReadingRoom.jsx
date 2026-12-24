@@ -1,3 +1,4 @@
+import Atlas from './Atlas.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, Compass, Network } from 'lucide-react';
 import { ApplicationShell } from './vendor/sankofa-ui/navigation/ApplicationShell.jsx';
@@ -77,6 +78,8 @@ export default function ReadingRoom() {
   return <>
   <BlockingBusyOverlay isBusy={busy} inertSelector="#rr-surface" title="Opening the Reading Room" subtitle="Preparing the study collection" className="rr-loader" />
   <div id="rr-surface" inert={busy}>
+  {section==='map' && <Atlas />}
+  <div hidden={section==='map'}>
   <ApplicationShell className="rr-shell" brand={<span className="rr-brand"><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 9h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span> <span>Well of Christ</span></span>} links={links} activeHref={'#'+section} contentId="study-content"
     footer={<SiteFooter brand="Well of Christ" groups={[{label:'Study collection',links:doors.map(({href,label})=>({href,label}))}]}>
       <div className="rr-footer-note"><p>Well of Christ Ministry</p><p>Your reflections stay in this browser. Avoid entering confidential details on shared devices.</p></div>
@@ -93,5 +96,5 @@ export default function ReadingRoom() {
     </div>
     <div id="manual-view" tabIndex="-1" hidden><Manual /></div>
     <div id="announce" className="status" role="status" aria-live="polite" hidden />
-  </ApplicationShell></div></>;
+  </ApplicationShell></div></div></>;
 }
