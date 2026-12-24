@@ -34,9 +34,9 @@ test('map chronology and verse filter match the pilot archive',()=>{
   assert.equal(d.edges.filter(e=>e.sharedVerses.length).length,9);
   assert.equal(new Set(d.edges.map(e=>[e.source,e.target].sort().join('/'))).size,94);
 });
-test('pilot installation opens the map and keeps leadership out of the study shell',()=>{
+test('pilot installation opens the journey and keeps leadership out of the study shell',()=>{
   const manifest=JSON.parse(readFileSync(new URL('../public/study.webmanifest',import.meta.url)));
-  assert.equal(manifest.start_url,'/#map');
+  assert.equal(manifest.start_url,'/#home');
   assert.equal(manifest.display,'standalone');
   for(const icon of manifest.icons){
     const image=readFileSync(new URL('../public'+icon.src,import.meta.url));
@@ -48,4 +48,20 @@ test('each week has its own reflection prompt outside the source archive', () =>
   assert.deepEqual(Object.keys(questions).sort(), d.themes.map(t => t.id).sort());
   assert.equal(new Set(Object.values(questions)).size, d.themes.length);
   for (const {id} of d.themes) assert.ok(questions[id].endsWith('?'));
+});
+
+test('installed shortcuts point to the shared study routes', () => {
+  const manifest=JSON.parse(readFileSync(new URL('../public/study.webmanifest',import.meta.url)));
+  assert.equal(manifest.name,'Well of Christ');
+  assert.deepEqual(manifest.shortcuts.map(s=>s.url),['/#kingsmen','/#map','/#manual','/#research']);
+  const routes=readFileSync(new URL('../src/kingsmen/app.js',import.meta.url),'utf8');
+  for(const {url} of manifest.shortcuts) assert.ok(routes.includes("'"+url.slice(2)+"'"));
+});
+test('the map and journal share the same six-day study references',()=>{
+  const themes=new Set(d.themes.map(t=>t.id));
+  const days=new Set(['Mon','Tue','Wed','Thu','Fri','Sat']);
+  for(const ref of d.scriptures){
+    assert.ok(themes.has(ref.themeId));
+    assert.ok(days.has(ref.dayShort));
+  }
 });

@@ -7,7 +7,7 @@ const order=[...inner,...Array.from({length:23},(_,i)=>i).filter(i=>!inner.inclu
 const stars=Array.from({length:410},(_,i)=><circle key={i} cx={Math.sin(12.31*i)*425+420} cy={Math.cos(331.37*i)*330+300} r={i%13===0?1.35:.68} opacity={.12+i%6*.09}/>)
 const degrees=Math.PI/180
 function Foundation({onChoose,active}){
- return <g className="origin" role="button" aria-label="Knowing God and Seeking His Face, return to the foundation" tabIndex="0"
+ return <g className="origin" role="button" aria-label="Knowing God and Seeking His Face, return to the 2026 theme" tabIndex="0"
  onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();onChoose()}}} onClick={onChoose}>
  <circle pointerEvents="none" r="116" fill="url(#aura)"/>
  <g pointerEvents="none" stroke="#f9ce7e" opacity=".74">

@@ -3,23 +3,23 @@ import { AppProvider } from './context/app-provider';
 import { useApp } from './context/app-context';
 
 function Manual() {
-  const {lang, setLang} = useApp();
+  const {lang, setLang,activeLessonId,setActiveLessonId} = useApp();
   return (
     <>
-      <section className="manual-intro" aria-labelledby="manual-heading">
+      {!activeLessonId&&<section className="manual-intro" aria-labelledby="manual-heading">
         <div className="hero">
-          <span className="kicker">The study collection · 02</span>
-          <h1 id="manual-heading">Kingdom Manual</h1>
-          <p>Start with the foundations, then choose a study zone. Take the themes you notice into the Neural Map.</p>
+          <span className="kicker">Teaching library  /  John 4:14</span>
+          <h1 id="manual-heading">Bible Manual</h1>
+          <p>Begin with the Well and the Cistern. Read how Jesus describes the water that becomes a spring within us.</p>
           <div className="row">
-            <a className="study-action" href="#map">Explore the Neural Map</a>
+            <button className="action" onClick={()=>{setActiveLessonId('vis1');window.scrollTo(0,0)}}>Read the lesson</button>
             <a className="study-action" href="#well">Study the Architecture of the Well</a>
           </div>
         </div>
         <button className="manual-language" type="button" onClick={() => setLang(lang === 'en' ? 'st' : 'en')}>
-          {lang === 'en' ? 'Read lessons in Sesotho' : 'Read lessons in English'}
+          {lang === 'en' ? 'Sesotho controls' : 'English controls'}
         </button>
-      </section>
+      </section>}
       <Dashboard />
     </>
   );
