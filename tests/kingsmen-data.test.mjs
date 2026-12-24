@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {questions} from '../src/questions.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const d=JSON.parse(readFileSync(new URL('../src/kingsmen/study-data.json',import.meta.url),'utf8'));
@@ -41,4 +42,10 @@ test('pilot installation opens the map and keeps leadership out of the study she
     const image=readFileSync(new URL('../public'+icon.src,import.meta.url));
     assert.equal(image.readUInt32BE(16)+'x'+image.readUInt32BE(20),icon.sizes);
   }
+});
+
+test('each week has its own reflection prompt outside the source archive', () => {
+  assert.deepEqual(Object.keys(questions).sort(), d.themes.map(t => t.id).sort());
+  assert.equal(new Set(Object.values(questions)).size, d.themes.length);
+  for (const {id} of d.themes) assert.ok(questions[id].endsWith('?'));
 });

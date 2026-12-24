@@ -71,3 +71,65 @@
 @media(max-width:620px){
 .atlas main{padding:0 12px 12px}.atlas>header{padding:8px 12px 3px}.atlas .wc{font-size:20px;gap:6px}.atlas .wc svg{width:30px}.atlas .install{min-height:36px;font-size:12px}.atlas nav{justify-content:space-between;gap:0}.atlas nav a{font-size:12px;padding:0 4px;gap:3px}.atlas nav svg{display:none}.atlas .heading{padding:16px 4px 12px;gap:3px}.atlas h1{font-size:36px;margin:2px 0}.atlas .trail{font-size:16px}.atlas .tools{padding:10px 8px 0;gap:4px}.atlas .segments button,.atlas .tools>button,.atlas select{font-size:12px;padding:0 7px}.atlas .tools select{max-width:35%}.atlas .segments svg{display:none}.atlas .sky{height:69vw;margin-bottom:34px}.atlas .skybuttons{display:flex;bottom:-32px;right:50%;transform:translateX(50%)}.atlas .skybuttons button{min-height:34px;width:46px}.atlas .sky text{font-size:25px}.atlas .key{font-size:11px;gap:9px;padding:12px 8px;justify-content:center}.atlas .key b{display:none}.atlas .key span:before{width:12px;margin-right:3px}.atlas .time{gap:8px;padding:9px}.atlas .dates{font-size:11px;gap:2px;flex-wrap:wrap}.atlas .time button:last-child{padding:0 3px;font-size:12px}.atlas aside{padding:10px 17px}.atlas .catalog{height:340px;padding:10px}.atlas .catalog input{width:100%;margin-bottom:5px}.atlas .openStudy{margin-top:16px}.atlas footer{gap:4px}
 }
+
+.atlas .heading{align-items:center;padding:24px 0 26px;gap:14px}
+.atlas h1{font-size:clamp(36px,3.6vw,59px);line-height:1.06;letter-spacing:-.036em}
+.atlas :is(h1,h2) i{font-family:Georgia,serif;font-style:italic;color:#f6d59b}
+.atlas .trail{display:inline-flex;gap:8px;font:500 14px system-ui;white-space:nowrap;color:var(--pale);padding:0 10px}
+.atlas .cosmos{background:radial-gradient(ellipse at 50% 44%,#163344 0%,#0b2135 40%,#071320 80%)}
+.atlas .sky{height:auto;aspect-ratio:840/496;max-height:65vh;width:100%;min-height:380px}
+.atlas .sky .point,.atlas .sky .origin,.atlas .sky text{cursor:pointer}
+.atlas .sky .point:focus-visible,.atlas .sky .origin:focus-visible{outline:2px solid #ffde98;outline-offset:1px}
+.atlas .skybuttons{bottom:0;right:10px}
+.atlas .skybuttons button{min-width:40px;min-height:40px}
+.atlas .focusLine{display:none}
+.atlas .foundation{padding-top:10px}
+.atlas .foundation h2{font-size:clamp(32px,2.85vw,48px);line-height:1.08;margin:14px 0 18px}
+.atlas .foundation p{color:#c7d8e6;line-height:1.63}
+.atlas blockquote{font:italic 19px/1.42 Georgia;color:#f5dfb8;padding:0 0 0 16px;border-left:2px solid #c29a5b;margin:21px 0 0;background:none}
+.atlas .foundation .connections{max-height:none}
+.atlas .foundation .connections button{gap:15px;padding-block:12px}
+.atlas .foundation .connections span{flex:1}
+.atlas .foundation h3{font-size:20px}
+.atlas .connections button:last-child{border:0}
+.atlas .resume{width:100%;color:var(--pale)}
+.atlas .toRoot{color:#b9d1df;font-size:13px;margin-left:-14px}
+.atlas .catalog .result{padding:14px}
+.atlas .catalog .result:focus-visible,.atlas .connections button:focus-visible{outline-offset:-3px}
+.atlas .connections{max-height:245px}
+.atlas dialog{max-height:86dvh;overflow:auto}
+@media(max-width:1050px) and (min-width:961px){.atlas main{padding-inline:2vw}.atlas .key{gap:10px}.atlas .sky{min-height:340px}}
+@media(max-width:960px){
+.atlas .heading{align-items:flex-start;position:relative}
+.atlas .trail{position:absolute;right:0;top:9px}
+.atlas .sky{max-height:none;min-height:0}
+.atlas .focusLine{display:flex;align-self:center;color:#ffe0a7;margin:6px auto 2px;font-size:14px}
+.atlas .focusLine svg{transform:rotate(90deg)}
+.atlas .connections{max-height:none}
+.atlas aside{scroll-margin-top:12px}
+}
+@media(max-width:649px){
+.atlas .heading{padding:16px 4px 17px;gap:0}
+.atlas .trail{top:4px;font-size:12px;padding:0 4px}
+.atlas h1{font-size:clamp(27px,8.1vw,38px);margin:7px 0 0}
+.atlas h1 i{display:block}
+.atlas .sky{height:auto;aspect-ratio:840/714;margin:3px auto 0}
+.atlas .skybuttons{display:flex;position:static;transform:none;justify-content:center;background:none;border:none;margin:auto}
+.atlas .skybuttons button{min-width:44px;min-height:40px}
+.atlas .sky{margin-bottom:42px}
+.atlas .focusLine{margin:0 auto}
+.atlas .key{padding:7px 0 12px;gap:7px;font-size:10.5px}
+.atlas .tools{padding-top:9px}
+.atlas .time{padding:7px}
+.atlas .time input{min-height:28px}
+.atlas .time button:last-child{font-size:11px}
+.atlas .dates{font-size:10px}
+.atlas .foundation{padding:9px 0}
+.atlas .foundation h2 br{display:none}
+
+.atlas .foundation h2{font-size:26px;margin:7px 0 10px}
+.atlas .foundation p{font-size:14px}
+.atlas .catalog input{width:100%}
+.atlas .sky>svg{touch-action:pan-y pinch-zoom}
+}
+@media(prefers-reduced-motion:reduce){.atlas *{scroll-behavior:auto!important;transition:none!important}}
