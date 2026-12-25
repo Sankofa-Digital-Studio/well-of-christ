@@ -1,3 +1,4 @@
+import PathTrail from './PathTrail'
 import {createElement,useEffect,useState} from 'react'
 import {House, BookOpen, Network, LibraryBig, LockKeyhole, ArrowRight, Sun, Moon, ChevronRight, Waves, Bookmark, UsersRound} from 'lucide-react'
 import {startStudy,studyState,followWeek} from './kingsmen/app.js'
@@ -46,6 +47,8 @@ function Home({state,year,setYear}){
  const {day,week,started}=state
  const n=number(week)
  const connections=data.edges.filter(e=>[e.source,e.target].includes(week.id)).sort((a,b)=>b.sharedVerses.length-a.sharedVerses.length||b.sharedMotifs.length-a.sharedMotifs.length)
+ const shared=connections[0]?.sharedVerses[0]
+ const count=shared?connections.filter(e=>e.sharedVerses.includes(shared)).length:0
  const next=year==='2027'
  return <div className="homeScreen">
  <section className="horizon">
@@ -54,8 +57,8 @@ function Home({state,year,setYear}){
  <div className="season"><select aria-label="Annual theme" value={year} onChange={e=>setYear(e.target.value)}><option>2026</option><option>2027</option></select>Theme of the year</div>
  <h1>{next?<>Let it <i>rain</i></>:<>Knowing God<br/><i>and Seeking His Face</i></>}</h1>
  {next?<><p>The 2027 journey begins with this theme. There are no published weeks yet.</p><button className="action" onClick={()=>setYear('2026')}>Return to 2026 <ArrowRight/></button></>:<>
- <p>Follow the Word through the weeks of Kingsmen. <br/>Discover where different voices met in Scripture.</p>
- <div className="heroActions"><a className="action" href="#kingsmen">{started?'Continue reading':'Begin the journey'} <ArrowRight/></a><a href="#map"><Network/>Explore the map</a></div></>}
+ <p>Explore 23 weeks of Bible study from Kingsmen, the men’s fellowship at Well of Christ.</p>
+ <div className="heroActions"><a className="action" href="#kingsmen">{started?'Resume '+days[day]:'Start Week 1'} <ArrowRight/></a><a href="#map"><Network/>See the map</a></div></>}
  </div>
  </section>
  <div className="chapterTitle"><h2>{next?'From the 2026 archive':started?'Continue your journey':'Your journey'}</h2><a href="#saved"><Bookmark/>Saved studies</a></div>
@@ -71,6 +74,7 @@ function Home({state,year,setYear}){
  <section className="sheet connected">
  <div className="overline"><Network/> Neural Map</div>
  <h2>{n?'Connected weeks':'The 2026 journey'}</h2>
+ {shared&&<p className="whyLinked">Week {n} also includes {shared}. {count===1?'One other week uses':count+' other weeks use'} this verse.</p>}
  {connections.slice(0,2).map(e=>{
  const t=data.themes.find(t=>t.id===(week.id===e.source?e.target:e.source))
  return <a key={e.id} href="#map" onClick={()=>followWeek(t.id)}><span>{t.title}<small>{e.sharedVerses.length?'Verse · '+e.sharedVerses[0]:e.sharedMotifs.length?'Motif · '+e.sharedMotifs[0]:'Book · '+e.sharedBooks[0]}</small></span><ChevronRight/></a>
@@ -95,7 +99,9 @@ export default function ReadingRoom(){
  },[])
  return <ApplicationShell section={section}>
  <div id="welcome-view">{section==='home'&&<Home state={state} year={year} setYear={setYear}/>}</div>
- {section!=='home'&&section!=='map'&&state.view!=='week'&&<Thread state={state}/>}
+ {section==='kingsmen'&&<PathTrail label="Kingsmen" href="#kingsmen" detail={state.view==='week'?(number(week)?'Week '+number(week)+' / ':'')+days[state.day]:studyTools.find(([id])=>id===state.view)?.[1]}/>}
+ {section==='research'&&<PathTrail label="Atlas Research"/>}
+ {['research','kingsmen'].includes(section)&&state.view!=='week'&&<Thread state={state}/>}
  {section==='map'&&<Atlas focusId={started?week.id:null} onChoose={followWeek}/>}
  {section==='research'&&<Research state={state} passage={texts(week,state.day)} dayLabel={days[state.day]}/>}
  <div id="study-layout" className="layout" hidden>
@@ -107,7 +113,7 @@ export default function ReadingRoom(){
   </nav>
   <div id="main" className="workspace" tabIndex="-1"/>
  </div>
- <div id="manual-view" tabIndex="-1" hidden><Manual/></div>
+ <div id="manual-view" tabIndex="-1" hidden><Manual thread={<Thread state={state}/>} study={number(week)?'Week '+number(week)+' / '+days[state.day]:'My study'}/></div>
  <div id="announce" className="status" role="status" aria-live="polite" hidden/>
  </ApplicationShell>
 }

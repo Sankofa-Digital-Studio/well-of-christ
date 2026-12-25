@@ -1,11 +1,14 @@
+import PathTrail from './PathTrail'
 import Dashboard from './components/layout/dashboard';
 import { AppProvider } from './context/app-provider';
 import { useApp } from './context/app-context';
 
-function Manual() {
+function Manual({thread,study}) {
   const {lang, setLang,activeLessonId,setActiveLessonId} = useApp();
   return (
     <>
+      <PathTrail label="Bible Manual" href="#manual" detail={activeLessonId?'Lesson 1':null} onParent={()=>{setActiveLessonId(null);window.scrollTo(0,0)}}/>
+      {activeLessonId?<a className="backStudy" href="#kingsmen">Return to {study}</a>:thread}
       {!activeLessonId&&<section className="manual-intro" aria-labelledby="manual-heading">
         <div className="hero">
           <span className="kicker">Teaching library  /  John 4:14</span>
@@ -25,6 +28,6 @@ function Manual() {
   );
 }
 
-export default function App() {
-  return <AppProvider><Manual /></AppProvider>;
+export default function App(props) {
+  return <AppProvider><Manual {...props} /></AppProvider>;
 }

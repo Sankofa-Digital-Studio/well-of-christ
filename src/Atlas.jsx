@@ -1,3 +1,4 @@
+import PathTrail from './PathTrail'
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight, BookOpen, Bookmark, ChevronLeft, ChevronRight, CircleHelp, List, Pause, Play, Search, X} from 'lucide-react'
 import data from './kingsmen/study-data.json'
@@ -25,6 +26,10 @@ export default function Atlas({focusId,onChoose}){
  const marked=t&&saved.includes(t.id)
  const edges=links.filter(e=>Math.max(e.a,e.b)<=until&&(!filter||[e.sharedVerses,e.sharedMotifs,e.sharedBooks][filter-1].length))
  const related=edges.filter(e=>[e.a,e.b].includes(current)).sort((a,b)=>a.kind-b.kind)
+ const first=related[0]
+ const type=first&&(filter||first.kind)
+ const match=first&&[first.sharedVerses,first.sharedMotifs,first.sharedBooks][type-1][0]
+ const otherWeek=first&&((current===first.a?first.b:first.a)+1)
  useEffect(()=>{if(modal)dialog.current.showModal()},[modal])
  useEffect(()=>{
    if(!playing)return
@@ -44,9 +49,10 @@ export default function Atlas({focusId,onChoose}){
  function jump(i){setPlaying(false);setUntil(i);setCurrent(i);onChoose(weeks[i].id)}
  function pin(){const next=marked?saved.filter(id=>id!==t.id):[...saved,t.id];if(save('saved',next))setSaved(next);else setModal('Storage unavailable')}
  const matches=weeks.map((w,i)=>({...w,i})).filter(w=>(!only||saved.includes(w.id))&&[w.title,w.mainScripture,...w.motifs,...w.books,...data.scriptures.filter(s=>s.themeId===w.id).map(s=>s.ref)].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
- return <div className="atlas">
+ return <><PathTrail label="Neural Map" href="#map" detail={t?'Week '+(current+1):view==='List'?'Search':null} onParent={()=>choose(-1)}/>
+ <div className="atlas">
  <div className="mapInner">
- <div className="heading"><div><small>NEURAL MAP  /  2026 THEME</small><h1>Knowing God <i>and Seeking His Face</i></h1></div>
+ <div className="heading"><div><h1>The 2026 <i>journey</i></h1><p>Choose a week to see which passages and themes it shares.</p></div>
  <button className="trail" onClick={()=>{setPlaying(false);setModal('The 2026 testimony')}}><CircleHelp/>Our story</button></div>
  <div className="board">
  <section className="cosmos" aria-label="Explore the weekly themes">
@@ -54,17 +60,17 @@ export default function Atlas({focusId,onChoose}){
  <select aria-label="Connection type" value={filter} onChange={e=>setFilter(+e.target.value)}>{filters.map((f,i)=><option key={f} value={i}>{f}</option>)}</select>
  <button aria-label="Search themes and Scripture" onClick={()=>{setView('List');setOnly(false);setPlaying(false);setTimeout(()=>document.getElementById('atlas-find')?.focus(),0)}}><Search/></button></div>
  {view==='List'?<div className="catalog"><input id="atlas-find" type="search" aria-label="Find a theme or Scripture" placeholder="Find a theme or Scripture" value={query} onChange={e=>setQuery(e.target.value)}/><button aria-pressed={only} onClick={()=>setOnly(!only)}><Bookmark/>Saved ({saved.length})</button>
- {matches.map(w=><button key={w.id} className="result" onClick={()=>{choose(w.i);setView(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'2D':'3D')}}><small>{num(w.i)}</small>{w.title}<ArrowRight/></button>)}{!matches.length&&<p>No matching themes. Try another phrase or clear the saved filter.</p>}</div>:<Cosmos names={names} key={view} current={current} edges={edges} until={until} choose={choose} flat={view==='2D'}/>}
- {view!=='List'&&<button className="focusLine" onClick={()=>document.getElementById('journey-detail').scrollIntoView({block:'start'})}>{t?'Week '+num(current)+' · '+names[current]:'Explore the 2026 theme'}<ArrowRight/></button>}
- <div className="key"><span>Shared verse</span><span>Shared motif</span><span>Book only</span><b>{edges.length} links</b></div>
+ {matches.map(w=><button key={w.id} className="result" onClick={()=>{choose(w.i);setView(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'2D':'3D')}}><small>{num(w.i)}</small>{w.title}<ArrowRight/></button>)}{!matches.length&&<p>No matching themes. Try another phrase or clear the saved filter.</p>}</div>:<Cosmos filtered={filter!==0} names={names} key={view} current={current} edges={edges} until={until} choose={choose} flat={view==='2D'}/>}
+ {view!=='List'&&<button className="focusLine" onClick={()=>document.getElementById('journey-detail').scrollIntoView({block:'start'})}>{t?<span>{first?'Week '+(current+1)+' shares '+match+' with Week '+otherWeek:'Week '+(current+1)+' · '+names[current]}<em>{first?'See shared passages and themes':'Open study details'}</em></span>:'Explore the 2026 theme'}<ArrowRight/></button>}
+ <div className="key"><span>Year theme</span><span>Verse</span><span>Motif</span><span>Book</span><b>{edges.length} links</b></div>
  <div className="time"><button aria-label={playing?'Pause replay':'Replay weeks'} onClick={()=>{if(!playing){if(until===22)jump(0);if(view==='List')setView(window.matchMedia('(prefers-reduced-motion: reduce)').matches?'2D':'3D')}setPlaying(!playing)}}>{playing?<Pause/>:<Play/>}</button>
  <div><div className="dates"><strong>{until===22?'All 23 weeks':'Week '+num(until)+' of 23'}</strong><span>{until>0?date(0)+' – ':''}{date(until)} 2026</span></div><input type="range" aria-label="Show through week" min="0" max="22" value={until} onChange={e=>jump(+e.target.value)}/></div><button onClick={()=>{setUntil(22);setPlaying(false)}}>Show all</button></div>
  </section>
  <aside id="journey-detail" aria-label="Spiritual journey">
  {!t?<div className="foundation">
  <small>2026  /  KINGSMEN</small>
- <h2>Many voices. <br/><i>One calling.</i></h2>
- <p>Week by week, different men chose what to share. One speaker remembers recognising the Holy Spirit at work as their messages kept returning to the same pursuit.</p>
+ <h2>One theme, <i>23 weeks</i></h2>
+ <p>Each gold branch leads to a Kingsmen study. The men chose their own topics. Looking back, one speaker recognised the Holy Spirit’s guidance in how often they returned to the year’s theme.</p>
  <blockquote>What do these weeks reveal about God, and how might we seek His face today?</blockquote>
  <button className="openStudy" onClick={replay}><Play/>Replay the journey</button>
  {last>=0&&<button className="resume" onClick={()=>choose(last)}>Return to week {num(last)}<ArrowRight/></button>}
@@ -76,6 +82,7 @@ export default function Atlas({focusId,onChoose}){
  <h2 aria-live="polite">{t.title}</h2>{t.inferred&&<p>Editorial title</p>}
  <p className="ref"><BookOpen/>{t.mainScripture||'See study references'}</p>
  <blockquote>{questions[t.id]}</blockquote>
+ {first&&<p className="linkHint">{['','Shared verse','Shared motif','Shared book'][type]} with Week {otherWeek} <strong>{match}</strong></p>}
  <button className="openStudy" onClick={()=>{setLast(current);save('selected',t.id)}} data-week={t.id}>Open devotional <ArrowRight/></button>
  <div className="switcher"><a href="#research" onClick={()=>onChoose(t.id)}>Journal in Atlas</a><a href="#manual" onClick={()=>onChoose(t.id)}>Bible Manual</a></div>
  <div className="switcher"><button disabled={!current} onClick={()=>choose(current-1)}><ChevronLeft/>Previous</button><button disabled={current===22} onClick={()=>choose(current+1)}>Next week<ChevronRight/></button></div>
@@ -93,6 +100,6 @@ export default function Atlas({focusId,onChoose}){
  <p>Which passages deserve another reading? Which parts of the year’s calling would you like to explore more deeply?</p>
  </details>
  <dialog ref={dialog} onClose={()=>setModal('')}><button aria-label="Close" onClick={()=>dialog.current.close()}><X/></button><h2>{modal}</h2>
- {modal==='Storage unavailable'?<p>Allow browser storage to save this theme.</p>:<><p>Knowing God and Seeking His Face was the thread a weekly speaker recognised across these messages. Speakers chose their subjects freely. Looking back, the connection felt Spirit-led.</p><p>More recently, the Sunday sermon has helped shape the week. Anyone in the congregation may bring that message.</p><p>Replay the weeks to see when a passage returned. The lines show shared references and themes. The cross returns you to the theme for 2026. The links describe the archive. The testimony is a speaker’s account of the Holy Spirit’s guidance. The reflection questions are study prompts.</p><button onClick={()=>{dialog.current.close();replay()}}><Play/>Replay the journey</button></>}
- </dialog></div>
+ {modal==='Storage unavailable'?<p>Allow browser storage to save this theme.</p>:<><p>Knowing God and Seeking His Face was the thread a weekly speaker recognised across these messages. Speakers chose their subjects freely. Looking back, the connection felt Spirit-led.</p><p>More recently, the Sunday sermon has helped shape the week. Anyone in the congregation may bring that message.</p><p>Replay the weeks to see when a passage returned. The lines show shared references and themes. The centre returns you to the theme for 2026. The links describe the archive. The testimony is a speaker’s account of the Holy Spirit’s guidance. The reflection questions are study prompts.</p><button onClick={()=>{dialog.current.close();replay()}}><Play/>Replay the journey</button></>}
+ </dialog></div></>
 }

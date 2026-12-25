@@ -55,21 +55,10 @@ const LessonReader = ({ lesson, onBack }) => {
 
     return (
         <div className="lessonPage">
-            {/* Header */}
-            <div className="sticky top-0 z-30 bg-white/90 dark:bg-royal-950/90 backdrop-blur-md border-b border-slate-200 dark:border-white/5 p-4 flex items-center justify-between">
-                <button aria-label="Back to Bible Manual" onClick={onBack} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition-colors">
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 truncate max-w-[200px]">{lesson.title}</span>
-                <div className="w-9"></div> 
-            </div>
-
             <div className="max-w-3xl mx-auto p-6 md:p-10">
-                <div className="inline-flex items-center gap-2 mb-8 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/20 text-[10px] text-gold-600 dark:text-gold-500 font-bold uppercase tracking-widest">
-                    <Scroll className="w-3 h-3" />
-                    Bible Manual · John 4:14
-                </div>
-
+                <button aria-label="Back to Bible Manual" onClick={onBack} className="manualBack"><ArrowLeft/>Bible Manual</button>
+                <h1 className="lessonTitle">{lesson.title}</h1>
+                <p className="lessonVerse"><Scroll/>John 4:14</p>
                 <WellProgress percentage={calculateProgress()} />
                 <div className="manualPath"><a href="#map">Trace my week on the map</a><a href="#research">Open Atlas</a></div>
                 <p className="muted">Lesson exercises save in this browser without a lock. Use Atlas for private thoughts.</p>

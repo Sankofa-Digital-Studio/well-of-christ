@@ -184,3 +184,44 @@ html{scroll-padding-bottom:92px}
 .journeyShell .workspace .stack a{color:var(--green)}
 .journeyShell .workspace .stack a:hover{text-decoration:underline}
 @media(max-width:420px){.journeyShell .lessonPage .manualPath{font-size:13px}.journeyShell .lessonPage>div:last-child{padding:16px}}
+
+/* Sankofa study path follows the active workspace, independent of the main tabs. */
+.journeyShell .mast{position:sticky;top:0;z-index:60}
+.pathTrail{display:block;padding:0;margin:6px 0;color:var(--muted);font:500 14px/1.25 system-ui}
+.pathTrail ol,.pathTrail li,.pathTrail a{display:flex;align-items:center;list-style:none;padding:0;margin:0;min-width:0}
+.pathTrail ol{flex-wrap:wrap}
+.pathTrail a{min-height:44px;gap:6px;color:var(--muted);text-decoration:underline;text-underline-offset:4px;text-decoration-color:currentColor}
+.pathTrail a:hover,.pathTrail [aria-current]{color:var(--green)}
+.pathTrail li>svg{margin:0 10px;color:var(--muted);width:14px}
+.pathTrail svg{width:16px;height:16px}
+.journeyShell .atlas{margin-top:0}
+.journeyShell .atlas .heading{padding:0 0 16px;align-items:start;position:relative}
+.journeyShell .atlas .heading h1{margin:0;font-size:clamp(29px,3vw,46px)}
+.journeyShell .atlas .heading h1 i{display:inline}
+.journeyShell .atlas .heading p{font:15px/1.45 system-ui;color:var(--pale);margin-top:6px}
+.atlas .heading .trail{position:absolute;top:0;right:0}
+.journeyShell .atlas .sky{aspect-ratio:840/532;margin-top:0;margin-bottom:auto}
+.atlas .key span:nth-child(2):before{border-color:#7df8e5}
+.atlas .key span:nth-child(3):before{border-color:#99b9ff;border-top-style:dashed}
+.atlas .key span:nth-child(4):before{border-color:#99b9ff;border-top-style:dotted}
+.atlas .sky .origin:focus-visible circle:nth-child(3){stroke:white;stroke-width:5}
+.atlas .linkHint,.whyLinked{font-size:14px;line-height:1.5;color:var(--muted);margin-top:16px}
+.atlas .linkHint strong{display:block;color:#86e5da}
+.journeyShell .backStudy,.journeyShell .manualBack,.journeyShell .lessonVerse{display:inline-flex;gap:8px;align-items:center;color:var(--green);min-height:44px;font-size:14px}
+.journeyShell .lessonTitle{font:normal clamp(32px,4vw,50px)/1.05 Georgia;margin:12px 0;color:inherit}
+.journeyShell .lessonVerse{margin-bottom:14px}
+.journeyShell .lessonPage h2{font-size:24px;line-height:1.2;margin:28px 0 14px}
+.journeyShell .atlas aside,.journeyShell .catalog,.journeyShell #study-content{scroll-margin-top:90px}
+@media(max-width:960px){.journeyShell .mast{position:static}.journeyShell .atlas aside{scroll-margin-top:10px}}
+@media(max-width:649px){
+.journeyShell .atlas .sky{aspect-ratio:1;margin-bottom:42px}
+.journeyShell .atlas .heading h1{font-size:clamp(23px,6.8vw,34px)}
+.journeyShell .atlas .heading p{font-size:13px}
+.journeyShell .atlas .heading .trail{top:-7px}
+.pathTrail{font-size:13px;margin:1px 0}
+.pathTrail li>svg{margin:0 5px}
+.journeyShell .atlas .key{font-size:11px;gap:10px}
+}
+
+.journeyShell .focusLine span{font-size:13px;line-height:1.35;text-wrap:balance}
+.journeyShell .focusLine em{display:block;font:500 12px/1.6 system-ui;color:#9de4de}
