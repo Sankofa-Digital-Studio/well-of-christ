@@ -34,3 +34,13 @@ Run `node --test tests/kingsmen-data.test.mjs`, `npm run lint` and `npm run buil
 Open /leadership/ for the sign-in screen. The directory and RSVP integration require a separately configured server API. See [operator setup](ops/leadership/README.md). Never add contact records or private study material to the public build.
 
 Run npm test for the public study and leadership access tests. The production URL is https://well-of-christ.vercel.app.
+
+## Study release checks
+
+Run `npm ci` with Node 22. Install Chromium with `npx playwright install chromium` and the matching Cypress binary with `npx cypress install`. All browser checks use local previews of the production build and synthetic state.
+
+- `npm test` runs unit and isolated component tests.
+- `npm run build && npm run test:assets` checks the offline shell and manifest.
+- `npm run test:smoke` runs the short Playwright checks.
+- `npm run test:e2e` runs the full Playwright suite.
+- `npm run test:cypress` starts a loopback preview for Cypress and closes it after testing.
