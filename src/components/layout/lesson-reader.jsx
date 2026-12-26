@@ -18,8 +18,8 @@ const LessonReader = ({ lesson, onBack }) => {
     const [userNotes, setUserNotes] = useState({});
     const [userReflections, setUserReflections] = useState({});
     const [userResearch, setUserResearch] = useState({});
-    const [loading, setLoading] = useState(false);
-    const [isCompleting, setIsCompleting] = useState(false);
+
+
 
     // Persistence Logic
     useEffect(() => {
@@ -53,45 +53,15 @@ const LessonReader = ({ lesson, onBack }) => {
         return total === 0 ? 0 : (completed / total) * 100;
     };
 
-    const handleComplete = () => {
-        setIsCompleting(true);
-        // Simulate "sealing" delay
-        setTimeout(() => { 
-            setLoading(true); 
-            setTimeout(() => { 
-                setLoading(false); 
-                onBack(); 
-            }, 2000); 
-        }, 1000);
-    };
-
     return (
-        <div className="min-h-screen bg-white dark:bg-royal-950 pb-20 animate-fade-in relative">
-            {/* Blocking Loader */}
-            {loading && (
-                <div className="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center">
-                    <div className="w-12 h-12 border-4 border-slate-700 border-t-gold-500 rounded-full animate-spin mb-4"></div>
-                    <p className="text-gold-500 text-xs font-bold uppercase tracking-widest animate-pulse">Sealing Revelation...</p>
-                </div>
-            )}
-
-            <WellProgress percentage={calculateProgress()} />
-
-            {/* Header */}
-            <div className="sticky top-0 z-30 bg-white/90 dark:bg-royal-950/90 backdrop-blur-md border-b border-slate-200 dark:border-white/5 p-4 flex items-center justify-between">
-                <button onClick={onBack} className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500 dark:text-slate-400 transition-colors">
-                    <ArrowLeft className="w-5 h-5" />
-                </button>
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 truncate max-w-[200px]">{lesson.title}</span>
-                <div className="w-9"></div> 
-            </div>
-
+        <div className="lessonPage">
             <div className="max-w-3xl mx-auto p-6 md:p-10">
-                <div className="inline-flex items-center gap-2 mb-8 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/20 text-[10px] text-gold-600 dark:text-gold-500 font-bold uppercase tracking-widest">
-                    <Scroll className="w-3 h-3" />
-                    Source: {lesson.source}
-                </div>
-
+                <button aria-label="Back to Bible Manual" onClick={onBack} className="manualBack"><ArrowLeft/>Bible Manual</button>
+                <h1 className="lessonTitle">{lesson.title}</h1>
+                <p className="lessonVerse"><Scroll/>John 4:14</p>
+                <WellProgress percentage={calculateProgress()} />
+                <div className="manualPath"><a href="#map">Trace my week on the map</a><a href="#research">Open Atlas</a></div>
+                <p className="muted">Lesson exercises save in this browser without a lock. Use Atlas for private thoughts.</p>
                 {lesson.content.map((block, i) => {
                     switch (block.type) {
                         case 'header': 
@@ -171,22 +141,21 @@ const LessonReader = ({ lesson, onBack }) => {
                 <div className="mt-20 pt-10 border-t border-slate-200 dark:border-slate-800">
                     <div className="flex items-center gap-2 mb-4 text-slate-400">
                         <Feather className="w-4 h-4" />
-                        <h3 className="font-bold uppercase tracking-widest text-xs">Private Notes (Dev Only)</h3>
+                        <h3 className="font-bold uppercase tracking-widest text-xs">Lesson draft · Unlocked on this device</h3>
                     </div>
                     <textarea 
                         className="w-full bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-600 dark:text-slate-400 focus:border-gold-500 focus:outline-none min-h-[100px] font-mono text-sm"
-                        placeholder="Apostle's Rhema feedback..."
+                        placeholder="What would you like to revisit?"
                         value={userNotes[lesson.id] || ''}
                         onChange={(e) => save('wcm_notes', { ...userNotes, [lesson.id]: e.target.value }, setUserNotes)}
                     />
                 </div>
 
                 <button 
-                    onClick={handleComplete}
-                    disabled={isCompleting}
+                    onClick={onBack}
                     className="w-full mt-10 py-5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-bold uppercase tracking-widest hover:bg-gold-600 dark:hover:bg-gold-400 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 disabled:cursor-wait"
                 >
-                    {isCompleting ? 'Anointing...' : 'Complete Session'}
+                    Return to Bible Manual
                 </button>
             </div>
         </div>

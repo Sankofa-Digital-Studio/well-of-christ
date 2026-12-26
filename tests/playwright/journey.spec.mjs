@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test'
+test('@smoke annual branches and return',async({page})=>{
+ await page.goto('/#map')
+ await expect(page.locator('.annualBranches line')).toHaveCount(23)
+ await expect(page.locator('.origin')).toContainText('Knowing God')
+ await page.locator('.point[aria-label^="Week 1,"]').click()
+ await expect(page.locator('.linkHint')).toContainText('1 Peter 2:9')
+ await page.locator('.pathTrail a[href="#map"]:visible').click()
+ await expect(page.locator('.foundation')).toBeVisible()
+})
+test('lesson returns to Saturday and works offline',async({page,context})=>{
+ await page.goto('/')
+ await page.waitForFunction(()=>navigator.serviceWorker.ready.then(()=>true))
+ await page.locator('.heroActions .action').click()
+ await page.locator('.workspace [data-day="5"]').click()
+ await page.locator('.mainLinks a[href="#manual"]').click()
+ await page.locator('.manual-intro .action').click()
+ await page.locator('.backStudy').click()
+ await context.setOffline(true)
+ await page.reload()
+ await expect(page.locator('.workspace [data-day="5"]')).toHaveAttribute('aria-pressed','true')
+})

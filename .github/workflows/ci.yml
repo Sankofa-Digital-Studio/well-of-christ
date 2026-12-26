@@ -2,7 +2,7 @@ name: Quality gates
 on:
   pull_request:
   push:
-    branches: [main, dev, preview, "integration/**"]
+    branches: [main, dev, preview, "integration/**", "sankofa/neural-map-pilot"]
 permissions:
   contents: read
 concurrency:
@@ -18,9 +18,16 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: "0"
       - run: node --check src/kingsmen/app.js
       - run: npm test
       - run: npm run build
+      - run: npm run test:assets
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npx cypress install
+      - run: npm run test:cypress
   lint:
     runs-on: ubuntu-latest
     steps:
@@ -30,4 +37,6 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: "0"
       - run: npm run lint

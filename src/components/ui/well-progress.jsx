@@ -1,20 +1,7 @@
-import React, { useState, useEffect } from 'react';
-const WellProgress = ({ percentage }) => {
-    const [showTooltip, setShowTooltip] = useState(() => !localStorage.getItem('wcm_progress_help'));
-    useEffect(() => {
-        if (!localStorage.getItem('wcm_progress_help')) {
-            const timer = setTimeout(() => { setShowTooltip(false); localStorage.setItem('wcm_progress_help', 'true'); }, 5000);
-            return () => clearTimeout(timer);
-        }
-    }, []);
-    return (
-        <div className="fixed top-24 right-4 z-40 flex flex-col items-end pointer-events-none">
-            <div className={`mb-2 bg-blue-600 text-white text-[10px] p-2 rounded-lg shadow-xl max-w-[150px] text-center transition-opacity duration-500 ${showTooltip ? 'opacity-100' : 'opacity-0'}`}>Lesson progress on this device.</div>
-            <button type="button" aria-label="Show lesson progress help" aria-expanded={showTooltip} className="relative w-12 h-12 rounded-full border-2 border-gold-500/30 bg-slate-100 dark:bg-slate-900 overflow-hidden shadow-lg pointer-events-auto cursor-pointer" onClick={() => setShowTooltip(value => !value)}>
-                <div className="absolute bottom-0 left-0 w-full bg-blue-500/80 transition-all duration-1000 ease-in-out flex items-center justify-center" style={{ height: `${percentage}%` }}></div>
-                <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-900 dark:text-white z-10">{Math.round(percentage)}%</div>
-            </button>
-        </div>
-    );
-};
-export default WellProgress;
+export default function WellProgress({percentage}) {
+    return <label className="lessonProgress">
+        Exercises on this device
+        <progress max="100" value={percentage}/>
+        {Math.round(percentage)}%
+    </label>
+}
