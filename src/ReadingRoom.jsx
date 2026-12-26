@@ -1,97 +1,119 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Compass, Network } from 'lucide-react';
-import { ApplicationShell } from './vendor/sankofa-ui/navigation/ApplicationShell.jsx';
-import { SiteFooter } from './vendor/sankofa-ui/navigation/SiteFooter.jsx';
-import { Card } from './vendor/sankofa-ui/foundations/Card.jsx';
-import { BlockingBusyOverlay } from './vendor/sankofa-ui/feedback/BlockingBusyOverlay.jsx';
-import { nextPaint } from './vendor/sankofa-ui/native/overlayInert.js';
-import { Button } from './vendor/sankofa-ui/foundations/Button.jsx';
-import { startStudy, activeSection } from './kingsmen/app.js';
-import Manual from './App.jsx';
+import PathTrail from './PathTrail'
+import {createElement,useEffect,useState} from 'react'
+import {House, BookOpen, Network, LibraryBig, LockKeyhole, ArrowRight, Sun, Moon, ChevronRight, Waves, Bookmark, UsersRound} from 'lucide-react'
+import {startStudy,studyState,followWeek} from './kingsmen/app.js'
+import Manual from './App.jsx'
+import Atlas from './Atlas.jsx'
+import Install from './Install.jsx'
+import Research from './Research.jsx'
+import Waters from './Waters.jsx'
+import data from './kingsmen/study-data.json'
+import {questions} from './questions'
+import logo from './wcm.webp'
 
-const doors = [
-  { href:'#kingsmen', label:'Kingsmen', action:'Open the devotional', line:'Read a passage, reflect in your own words, and revisit the thread at the end of the week.', icon:BookOpen, step:'01 · Read' },
-  { href:'#manual', label:'Kingdom Manual', action:'Open the manual', line:'Work through foundational lessons, then choose a study zone to take the material further.', icon:Compass, step:'02 · Learn' },
-  { href:'#map', label:'Neural Map', action:'Explore the map', line:'Trace shared Scripture references, books and motifs. Follow a connection back to a study.', icon:Network, step:'03 · Connect' },
-];
-const links = [{href:'#home',label:'Home'}, ...doors.map(({href,label})=>({href,label}))];
-const studyTools = [['week','Devotional week'],['well','The Well'],['themes','Themes'],['scriptures','Scriptures'],['practice','Practice'],['studio','Word studio'],['saved','Saved studies']];
-
-function WellArt() {
-  return (
-    <svg className="rr-art" viewBox="0 0 450 370" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="rr-water"><stop stopColor="#9cbbdb" stopOpacity=".56"/><stop offset="1" stopColor="#122740" stopOpacity="0"/></radialGradient>
-        <linearGradient id="rr-brass" x2="0" y2="1"><stop stopColor="#f8cd8c"/><stop offset="1" stopColor="#a86b41"/></linearGradient>
-      </defs>
-      <path fill="none" stroke="#6b8ca9" opacity=".25" d="M225 25 406 184 225 341 44 184Z M225 53 373 184 225 315 77 184Z"/>
-      <circle cx="225" cy="185" r="135" fill="url(#rr-water)" opacity=".6"/>
-      <g fill="none" stroke="url(#rr-brass)" strokeWidth="1.6">
-        <path d="M127 230V153a98 98 0 0 1 196 0v77 M151 230v-77a74 74 0 0 1 148 0v77 M174 230v-77a51 51 0 0 1 102 0v77"/>
-        <ellipse cx="225" cy="235" rx="100" ry="25"/><path d="M125 235v30c0 14 45 25 100 25s100-11 100-25v-30"/>
-        <ellipse cx="225" cy="235" rx="72" ry="14"/><ellipse cx="225" cy="235" rx="43" ry="7"/>
-        <path d="M225 170v45m-8-37h16 M209 306h32 M214 314h22"/>
-      </g>
-      <g fill="#f8cd8c"><circle cx="225" cy="53" r="3"/><circle cx="77" cy="184" r="3"/><circle cx="373" cy="184" r="3"/><circle cx="225" cy="315" r="3"/></g>
-    </svg>
-  );
+const doors=[
+ {href:'#home',label:'Journey',icon:House},
+ {href:'#kingsmen',label:'Kingsmen',icon:UsersRound},
+ {href:'#map',label:'Neural Map',icon:Network},
+ {href:'#manual',label:'Bible Manual',icon:LibraryBig},
+ {href:'#research',label:'Atlas',icon:LockKeyhole}
+]
+const studyTools=[['week','Devotional week'],['well','The Well'],['themes','Themes'],['scriptures','Scriptures'],['practice','Practice'],['studio','Word studio'],['saved','Saved studies']]
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+const number=t=>data.themes.findIndex(w=>w.id===t.id)+1
+const dates=t=>t.start?new Date(t.start+'T12:00:00').toLocaleDateString('en-GB',{month:'short',day:'numeric',year:'numeric'}):'Personal study'
+const texts=(t,d)=>data.scriptures.filter(s=>s.themeId===t.id&&s.dayShort===days[d].slice(0,3)).map(s=>s.ref).join(' · ')
+function ApplicationShell({section,children}){
+ return <div className="rr-shell journeyShell" data-page={section}>
+  <a className="skip" href="#study-content" onClick={e=>{e.preventDefault();document.getElementById('study-content').focus()}}>Skip to content</a>
+  <header className="mast"><div className="rail">
+   <a href="#home" className="identity"><img src={logo} width="24" height="24" alt=""/><span>Well of Christ<small>JOHN 4:14</small></span></a>
+   <nav className="mainLinks" aria-label="Study spaces">{doors.map(({href,label,icon:Icon})=><a key={href} href={href} aria-current={href==='#'+section?'page':undefined}>{createElement(Icon)}{label}</a>)}</nav>
+   <div className="utilities"><button className="smallAction" id="appearance" aria-label="Switch colour theme" onClick={()=>document.getElementById('theme').click()}><Moon/><Sun/></button><button hidden id="theme"/><Install/></div>
+  </div></header>
+  <main id="study-content" tabIndex={-1}>{children}</main>
+ </div>
 }
-
-function Home() {
-  return <div id="welcome-view">
-    <section className="rr-hero" aria-labelledby="reading-room-heading">
-      <div className="rr-hero-copy">
-        <p className="rr-eyebrow">Well of Christ Ministry</p>
-        <h1 id="reading-room-heading">Reading Room</h1>
-        <p className="rr-lead">Read the Word slowly. Follow a thread. Carry it into your week.</p>
-        <Button className="rr-primary" data-view="week">Begin the devotional <ArrowRight size={18} aria-hidden="true" /></Button>
-      </div>
-      <WellArt />
-    </section>
-    <section className="rr-directory" aria-labelledby="directory-heading">
-      <div className="rr-section-head"><p className="rr-eyebrow">The study collection</p><h2 id="directory-heading">Three ways into the Word</h2></div>
-      <div className="rr-cards">
-        {doors.map(({ href, label, action, line, icon, step }) => {
-          const Icon=icon;
-          return <Card key={href} title={label} eyebrow={step} className="rr-card" footer={<a href={href}>{action} <ArrowRight size={17} aria-hidden="true" /></a>}>
-            <Icon className="rr-card-icon" size={20} aria-hidden="true" /><p>{line}</p>
-          </Card>;
-        })}
-      </div>
-    </section>
-  </div>;
+function Thread({state}){
+ const {week,day,section}=state
+ const current=number(week)
+ return <div className="thread">
+  <a href="#kingsmen"><BookOpen/><span><small>{current?'2026  ·  Week '+current:'Study'}  /  {days[day]}</small><strong>{week.title}</strong></span></a>
+  <div>{section!=='map'&&<a href="#map"><Network/>{current?'Trace week':'2026 map'}</a>}
+  {section!=='research'&&<a href="#research"><LockKeyhole/>Journal</a>}</div>
+ </div>
 }
-
-export default function ReadingRoom() {
-  const [section, setSection] = useState(activeSection);
-  const [busy, setBusy] = useState(true);
-  useEffect(() => {
-    document.getElementById('boot')?.remove();
-    const stop=startStudy(setSection);
-    let live=true;
-    let deadline;
-    const fontsReady=Promise.race([document.fonts?.ready ?? Promise.resolve(),new Promise(resolve=>{deadline=setTimeout(resolve,900)})]);
-    fontsReady.catch(()=>{}).then(()=>nextPaint()).then(()=>{clearTimeout(deadline);if(live)setBusy(false)});
-    return ()=>{live=false;clearTimeout(deadline);stop()};
-  }, []);
-  return <>
-  <BlockingBusyOverlay isBusy={busy} inertSelector="#rr-surface" title="Opening the Reading Room" subtitle="Preparing the study collection" className="rr-loader" />
-  <div id="rr-surface" inert={busy}>
-  <ApplicationShell className="rr-shell" brand={<span className="rr-brand"><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 9h14" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span> <span>Well of Christ</span></span>} links={links} activeHref={'#'+section} contentId="study-content"
-    footer={<SiteFooter brand="Well of Christ" groups={[{label:'Study collection',links:doors.map(({href,label})=>({href,label}))}]}>
-      <div className="rr-footer-note"><p>Well of Christ Ministry</p><p>Your reflections stay in this browser. Avoid entering confidential details on shared devices.</p></div>
-    </SiteFooter>}>
-    <div className="rr-utility"><span>Scripture · Study · Reflection</span><Button id="theme" variant="ghost" size="sm" aria-label="Switch colour theme">Dark mode</Button></div>
-    <Home />
-    <div id="study-layout" className="layout" hidden>
-      <nav className="sidebar" aria-label="Kingsmen study tools" id="nav">
-        <label htmlFor="study-tool">Study tools</label>
-        <select id="study-tool" defaultValue="week">{studyTools.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
-        <span id="count" hidden />
-      </nav>
-      <div id="main" className="workspace" tabIndex="-1" />
-    </div>
-    <div id="manual-view" tabIndex="-1" hidden><Manual /></div>
-    <div id="announce" className="status" role="status" aria-live="polite" hidden />
-  </ApplicationShell></div></>;
+function Home({state,year,setYear}){
+ const {day,week,started}=state
+ const n=number(week)
+ const connections=data.edges.filter(e=>[e.source,e.target].includes(week.id)).sort((a,b)=>b.sharedVerses.length-a.sharedVerses.length||b.sharedMotifs.length-a.sharedMotifs.length)
+ const shared=connections[0]?.sharedVerses[0]
+ const count=shared?connections.filter(e=>e.sharedVerses.includes(shared)).length:0
+ const next=year==='2027'
+ return <div className="homeScreen">
+ <section className="horizon">
+ <div className="waters"><Waters selected={week.id} rain={next}/></div>
+ <div className="heroCopy">
+ <div className="season"><select aria-label="Annual theme" value={year} onChange={e=>setYear(e.target.value)}><option>2026</option><option>2027</option></select>Theme of the year</div>
+ <h1>{next?<>Let it <i>rain</i></>:<>Knowing God<br/><i>and Seeking His Face</i></>}</h1>
+ {next?<><p>The 2027 journey begins with this theme. There are no published weeks yet.</p><button className="action" onClick={()=>setYear('2026')}>Return to 2026 <ArrowRight/></button></>:<>
+ <p>Explore 23 weeks of Bible study from Kingsmen, the men’s fellowship at Well of Christ.</p>
+ <div className="heroActions"><a className="action" href="#kingsmen">{started?'Resume '+days[day]:'Start Week 1'} <ArrowRight/></a><a href="#map"><Network/>See the map</a></div></>}
+ </div>
+ </section>
+ <div className="chapterTitle"><h2>{next?'From the 2026 archive':started?'Continue your journey':'Your journey'}</h2><a href="#saved"><Bookmark/>Saved studies</a></div>
+ <div className="readingGrid">
+ <section className="sheet today">
+ <div className="overline"><UsersRound/> Kingsmen {n?'  /  Week '+String(n).padStart(2,'0'):''}<time>{dates(week)}</time></div>
+ <h2>{week.title}</h2>
+ <p className="verse"><BookOpen/>{texts(week,day)||week.mainScripture||'Choose a reading'}</p>
+ <div className="daystrip">{days.map((d,i)=><button key={d} data-week={week.id} data-start-day={i} aria-pressed={day===i} aria-label={'Read '+d}>{d.slice(0,3)}</button>)}</div>
+ <p className="meditate">{day===5?'Which Scripture stayed with you this week?':questions[week.id]||'How will you respond to this passage?'}</p>
+ <a className="inlineLink" href="#kingsmen">{day===5?'Open Saturday’s summary':'Open '+days[day]+'’s study'}<ArrowRight/></a>
+ </section>
+ <section className="sheet connected">
+ <div className="overline"><Network/> Neural Map</div>
+ <h2>{n?'Connected weeks':'The 2026 journey'}</h2>
+ {shared&&<p className="whyLinked">Week {n} also includes {shared}. {count===1?'One other week uses':count+' other weeks use'} this verse.</p>}
+ {connections.slice(0,2).map(e=>{
+ const t=data.themes.find(t=>t.id===(week.id===e.source?e.target:e.source))
+ return <a key={e.id} href="#map" onClick={()=>followWeek(t.id)}><span>{t.title}<small>{e.sharedVerses.length?'Verse · '+e.sharedVerses[0]:e.sharedMotifs.length?'Motif · '+e.sharedMotifs[0]:'Book · '+e.sharedBooks[0]}</small></span><ChevronRight/></a>
+ })}
+ <a className="inlineLink" href="#map" onClick={()=>{if(n)followWeek(week.id)}}>{n?'See all '+connections.length+' connections':'Explore the 23 weeks'} <ArrowRight/></a>
+ </section>
+ </div>
+ <div className="continuations">
+ <a href="#manual"><LibraryBig/><span><small>Bible Manual</small>The Well and the Cistern</span><ChevronRight/></a>
+ <a href="#research"><LockKeyhole/><span><small>Atlas Research</small>My private journal</span><ChevronRight/></a>
+ </div>
+ <div className="sourceLine"><Waves/> Well of Christ · John 4:14</div>
+ </div>
+}
+export default function ReadingRoom(){
+ const [state,setState]=useState(studyState)
+ const [year,setYear]=useState('2026')
+ const {section,week,started}=state
+ useEffect(()=>{
+   document.getElementById('boot')?.remove()
+   return startStudy(next=>{setState(next);if(next.section!=='home')setYear('2026')})
+ },[])
+ return <ApplicationShell section={section}>
+ <div id="welcome-view">{section==='home'&&<Home state={state} year={year} setYear={setYear}/>}</div>
+ {section==='kingsmen'&&<PathTrail label="Kingsmen" href="#kingsmen" detail={state.view==='week'?(number(week)?'Week '+number(week)+' / ':'')+days[state.day]:studyTools.find(([id])=>id===state.view)?.[1]}/>}
+ {section==='research'&&<PathTrail label="Atlas Research"/>}
+ {['research','kingsmen'].includes(section)&&state.view!=='week'&&<Thread state={state}/>}
+ {section==='map'&&<Atlas focusId={started?week.id:null} onChoose={followWeek}/>}
+ {section==='research'&&<Research state={state} passage={texts(week,state.day)} dayLabel={days[state.day]}/>}
+ <div id="study-layout" className="layout" hidden>
+  <nav className="sidebar" aria-label="Kingsmen study tools" id="nav">
+   <label htmlFor="study-tool">Kingsmen</label>
+   <select id="study-tool" defaultValue="week">{studyTools.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
+   <span id="count" hidden/>
+   <details><summary>How we meet</summary><p>Kingsmen is the men’s WhatsApp fellowship. The group leader selects a speaker who has spent at least a month listening regularly. From Monday to Friday he shares a morning voice note. The men can respond or pray. On Saturday he gathers the week into a summary, and each person can share the passage that stayed with him.</p><p>Speakers chose their own themes. More recently they have drawn on Sunday’s sermon, which may be given by the Apostle, a leader or a member of the congregation. These study references are from the archive.</p></details>
+  </nav>
+  <div id="main" className="workspace" tabIndex="-1"/>
+ </div>
+ <div id="manual-view" tabIndex="-1" hidden><Manual thread={<Thread state={state}/>} study={number(week)?'Week '+number(week)+' / '+days[state.day]:'My study'}/></div>
+ <div id="announce" className="status" role="status" aria-live="polite" hidden/>
+ </ApplicationShell>
 }

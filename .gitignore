@@ -19,3 +19,10 @@ exports/
 corpus.json
 evidence.json
 transcripts/
+
+test-results/
+playwright-report/
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+cypress.env.json

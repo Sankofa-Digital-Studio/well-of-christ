@@ -14,7 +14,10 @@ const ModuleCard = ({ module, onClick }) => {
     
     return (
         <div 
-            onClick={onClick}
+            role={module.lessons?.length?'button':undefined}
+            tabIndex={module.lessons?.length?0:undefined}
+            onKeyDown={e=>{if(module.lessons?.length&&['Enter',' '].includes(e.key)){e.preventDefault();onClick()}}}
+            onClick={module.lessons?.length?onClick:undefined}
             className="group bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-100 dark:border-white/5 hover:border-gold-500/30 dark:hover:border-gold-500/30 transition-all duration-300 cursor-pointer flex flex-col h-full hover:-translate-y-1 hover:shadow-2xl relative overflow-hidden"
         >
             <div className="absolute inset-0 bg-gradient-to-br from-gold-500/0 to-gold-500/0 group-hover:from-gold-500/5 group-hover:to-transparent transition-all duration-500"></div>
@@ -37,7 +40,7 @@ const ModuleCard = ({ module, onClick }) => {
                     {module.description}
                 </p>
             </div>
-        </div>
+        {!module.lessons?.length&&<small className="unpublished">Outline only</small>}</div>
     );
 };
 
