@@ -9,23 +9,254 @@ const tasks=['Phone charged or connected to power','Internet connection checked'
 function drawChecks(){$('checks').replaceChildren();tasks.forEach((t,i)=>{let l=document.createElement('label');l.className='checkline';let c=document.createElement('input');c.type='checkbox';c.checked=checks[i];c.onchange=()=>{checks[i]=c.checked;saveChecks();updateProgress()};let s=document.createElement('span');s.textContent=t;l.append(c,s);$('checks').append(l)});updateProgress()}
 function saveChecks(){try{localStorage.setItem('woc-checklist',JSON.stringify(checks))}catch{}}
 function updateProgress(){const n=checks.filter(Boolean).length;$('progressLabel').textContent=n+' of '+tasks.length;$('progressBar').style.width=(n/tasks.length*100)+'%'}
-$('importBtn').onclick=()=>$('importDialog').showModal();$('closeImport').onclick=()=>$('importDialog').close();$('install').onclick=()=>$('installDialog').showModal();$('closeInstall').onclick=()=>$('installDialog').close();$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{if(f.size>5000000)throw Error('Choose a CSV smaller than 5 MB.');data=summarize(parseCsv(await f.text()));render();$('err').textContent='Attendance updated. No personal information saved.';$('file').value=''}catch(e){$('err').textContent=e.message;$('file').value=''}};$('reset').onclick=()=>{checks=tasks.map(()=>false);saveChecks();drawChecks()};render();drawChecks();
+$('importBtn').onclick=()=>$('importDialog').showModal();$('closeImport').onclick=()=>$('importDialog').close();$('install').onclick=()=>$('installDialog').showModal();$('closeInstall').onclick=()=>$('installDialog').close();$('file').onchange=async()=>{const id=generation;let f=$('file').files[0];if(!f||$('dashboard').hidden)return;try{if(f.size>5000000)throw Error('Choose a CSV smaller than 5 MB.');const text=await f.text();if(id!==generation)return;data=summarize(parseCsv(text));render();$('err').textContent='Attendance updated. No personal information saved.';$('file').value=''}catch(e){if(id!==generation)return;$('err').textContent=e.message;$('file').value=''}};$('reset').onclick=()=>{checks=tasks.map(()=>false);saveChecks();drawChecks()};render();drawChecks();
 
 
-let inFlight=false,refreshTimer=null;
-async function api(path){const r=await fetch('/api/woc-leadership?route='+encodeURIComponent(path.split('/').pop()),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});let v;try{v=await r.json()}catch{throw Error('Sign in with your authorised account and refresh.')}if(r.status===401||r.status===403){clearDashboard();$('authStatus').textContent='Your session expired or access was revoked.';}if(!r.ok||!v.ok)throw Error(v.message||'Unable to retrieve the latest responses.');return v;}
-async function refreshLive(){if(inFlight)return;inFlight=true;$('liveBtn').disabled=true;$('liveBtn').textContent='Refreshing…';$('dataNote').textContent='Checking the private response register…';try{const v=await api('/api/summary');data={...v.summary,live:true,source:'Last sync · '+new Date(v.asOf).toLocaleString()};render();$('dataNote').textContent='Synced response register. Attendance refreshes while this page is open.';if(!refreshTimer)refreshTimer=setInterval(()=>{if(!document.hidden)refreshLive()},120000);}catch(e){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}data={...data,live:false,source:data.source.replace(/^Live · /,'Last synchronised ')};render();$('dataNote').textContent='Live update unavailable. '+e.message+' If you have owner access, CSV import remains available.';}finally{inFlight=false;$('liveBtn').disabled=false;$('liveBtn').textContent='Refresh live';}}
-let members=[],memberInFlight=false,memberRequestId=0;
+const lockKey = 'woc:leadership:locked'
+let generation = 0, refreshTimer, inFlight = false
+let members = [], memberRequestId = 0, memberInFlight = false
+let pending = false
+const retry = document.createElement('button')
+retry.type = 'button'
+retry.textContent = 'Retry sign-out'
+retry.hidden = true
+$('auth').append(retry)
+
+// No account data in the marker. A pending sign-out must survive navigation.
+function lockState() {
+  try {
+    const state = localStorage.getItem(lockKey) || sessionStorage.getItem(lockKey)
+    if (state) return state
+    // A full store can permit reads while rejecting the durable sign-out marker.
+    const probe = lockKey + ':probe'
+    localStorage.setItem(probe, '1')
+    localStorage.removeItem(probe)
+    return null
+  } catch {
+    return 'locked'
+  }
+}
+function remember(state) {
+  for (const key of ['localStorage', 'sessionStorage']) {
+    try {
+      if (state) window[key].setItem(lockKey, state)
+      else window[key].removeItem(lockKey)
+    } catch { /* Storage may be denied. Never depend on it to hide the UI. */ }
+  }
+}
+function clearMembers() {
+  memberRequestId++
+  memberInFlight = false
+  members = []
+  $('memberList').replaceChildren()
+  $('memberSearch').value = ''
+  $('memberFilter').value = ''
+  $('memberStatus').textContent = 'Expand to load.'
+}
+function lock(message, waiting = false) {
+  generation++
+  pending = waiting
+  $('dashboard').hidden = true
+  $('auth').hidden = false
+  $('login').reset()
+  $('login').hidden = waiting
+  $('login').querySelector('button').disabled = false
+  retry.hidden = !waiting
+  retry.disabled = false
+  $('authStatus').textContent = message
+  clearInterval(refreshTimer)
+  refreshTimer = null
+  inFlight = false
+  $('liveBtn').disabled = false
+  $('liveBtn').textContent = 'Refresh live'
+  $('follow').open = false
+  clearMembers()
+  $('access').open = false
+  $('access').hidden = true
+  $('accessForm').reset()
+  $('accessList').replaceChildren()
+  $('importBtn').hidden = true
+  $('file').value = ''
+  for (const id of ['err','accessStatus','dataNote']) $(id).textContent = ''
+  for (const id of ['importDialog','installDialog']) if ($(id).open) $(id).close()
+  for (const a of document.querySelectorAll('[data-private-link]')) {
+    a.removeAttribute('href')
+    a.hidden = true
+  }
+  data = initial
+  render()
+}
+const warning = 'Sign-out not confirmed. Keep this device with you and retry when connected.'
+function restoreLock(state) {
+  lock(state === 'pending' ? warning : 'Please sign in.', state === 'pending')
+}
+window.addEventListener('storage', event => {
+  if (event.key === lockKey || event.key === null) {
+    // Never open a second tab when another person signs in elsewhere.
+    try { sessionStorage.removeItem(lockKey) } catch { /* No session storage. */ }
+    restoreLock(event.newValue)
+  }
+})
+window.addEventListener('pagehide', () => lock('Please sign in.', pending))
+window.addEventListener('pageshow', event => {
+  if (event.persisted) restoreLock(lockState())
+})
+
+async function request(route, body = {}) {
+  const r = await fetch('/api/woc-leadership?route=' + encodeURIComponent(route), {
+    method:'POST', credentials:'same-origin', cache:'no-store',
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
+    signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15000) : undefined
+  })
+  const value = await r.json().catch(() => null)
+  if (!r.ok || !value?.ok) {
+    const error = new Error(value?.message || 'Unable to confirm this request.')
+    error.status = r.status
+    error.confirmed = value?.ok === false
+    throw error
+  }
+  return value
+}
+
+// Discard completed requests from an earlier session, even after a rapid new login.
+async function run(route, body, success, failure) {
+  const id = generation
+  try {
+    const value = await request(route, body)
+    if (id === generation) success(value)
+  } catch (error) {
+    if (id !== generation) return
+    if (route !== 'login' && [401,403].includes(error.status)) {
+      lock(error.message || 'Session expired. Please sign in.')
+      remember('locked')
+    } else failure(error)
+  }
+}
+function refreshLive() {
+  if (inFlight || $('dashboard').hidden) return
+  const id = generation
+  inFlight = true
+  $('liveBtn').disabled = true
+  $('liveBtn').textContent = 'Refreshing…'
+  $('dataNote').textContent = 'Checking the private response register…'
+  run('summary', {}, v => {
+    data = {...v.summary, live:true, source:'Last sync · '+new Date(v.asOf).toLocaleString()}
+    render()
+    $('dataNote').textContent = 'Synced response register. Attendance refreshes while this page is open.'
+    if (!refreshTimer) refreshTimer = setInterval(() => { if (!document.hidden) refreshLive() },120000)
+  }, error => {
+    clearInterval(refreshTimer)
+    refreshTimer = null
+    data = {...data,live:false,source:data.source.replace(/^Live · /,'Last synchronised ')}
+    render()
+    $('dataNote').textContent = 'Live update unavailable. '+error.message+' If you have owner access, CSV import remains available.'
+  }).finally(() => {
+    if (id === generation) {
+      inFlight = false
+      $('liveBtn').disabled = false
+      $('liveBtn').textContent = 'Refresh live'
+    }
+  })
+}
 function renderMembers(){const q=$('memberSearch').value.trim().toLowerCase(),filter=$('memberFilter').value;const rows=members.filter(m=>(!filter||m.attendance===filter)&&(!q||[m.name,m.email,m.mobile].some(x=>String(x||'').toLowerCase().includes(q))));$('memberList').replaceChildren();for(const m of rows){const div=document.createElement('article');div.className='member';const name=document.createElement('b');name.textContent=m.name||'Name not supplied';div.append(name);const status=document.createElement('p');status.textContent=[m.attendance||'Unknown attendance',m.platform||'No platform',m.assistance==='Yes'?'Needs assistance':''].filter(Boolean).join(' · ');div.append(status);if(m.email){const a=document.createElement('a');a.textContent=m.email;if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email))a.href='mailto:'+encodeURIComponent(m.email).replace('%40','@');div.append(a)}if(m.mobile){const a=document.createElement('a');a.textContent=m.mobile;const n=m.mobile.replace(/[^\d+]/g,'');if(/^\+?\d{7,15}$/.test(n))a.href='tel:'+n;div.append(a)}if(!m.email&&!m.mobile){const p=document.createElement('p');p.textContent='No contact supplied';div.append(p)}$('memberList').append(div)}$('memberStatus').textContent=rows.length+' of '+members.length+' records shown';}
-async function loadMembers(){if(memberInFlight)return;const id=++memberRequestId;memberInFlight=true;$('memberStatus').textContent='Loading authorised member details…';try{const v=await api('/api/members');if(id!==memberRequestId||!$('follow').open)return;members=v.members;renderMembers()}catch(e){if(id===memberRequestId&&$('follow').open){members=[];$('memberList').replaceChildren();$('memberStatus').textContent='Cannot load member records. '+e.message}}finally{memberInFlight=false;}}
-$('follow').addEventListener('toggle',()=>{if($('follow').open)loadMembers();else{memberRequestId++;members=[];$('memberList').replaceChildren();$('memberSearch').value='';$('memberFilter').value='';$('memberStatus').textContent='Expand to load.';}});$('reloadMembers').onclick=loadMembers;$('memberSearch').oninput=renderMembers;$('memberFilter').onchange=renderMembers;
-$('liveBtn').onclick=refreshLive;
+function loadMembers() {
+  if (memberInFlight || !$('follow').open || $('dashboard').hidden) return
+  const id = ++memberRequestId
+  memberInFlight = true
+  $('memberStatus').textContent = 'Loading authorised member details…'
+  run('members', {}, v => {
+    if (id !== memberRequestId || !$('follow').open) return
+    members = v.members
+    renderMembers()
+  }, error => {
+    if (id !== memberRequestId || !$('follow').open) return
+    clearMembers()
+    $('memberStatus').textContent = 'Cannot load member records. '+error.message
+  }).finally(() => { if (id === memberRequestId) memberInFlight = false })
+}
+$('follow').addEventListener('toggle', () => $('follow').open ? loadMembers() : clearMembers())
+$('reloadMembers').onclick = loadMembers
+$('memberSearch').oninput = renderMembers
+$('memberFilter').onchange = renderMembers
+$('liveBtn').onclick = refreshLive
 
-async function call(route,body={}) {const r=await fetch('/api/woc-leadership?route='+encodeURIComponent(route),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const v=await r.json();if(!r.ok||!v.ok)throw Error(v.message||'Request failed');return v;}
-function clearDashboard(){clearInterval(refreshTimer);refreshTimer=null;members=[];memberRequestId++;$('memberList').replaceChildren();data=initial;render();$('dashboard').hidden=true;$('auth').hidden=false;$('access').hidden=true;$('accessList').replaceChildren();document.querySelectorAll('[data-private-link]').forEach(a=>a.removeAttribute('href'));}
-async function enter(){try{const v=await call('session');$('auth').hidden=true;$('dashboard').hidden=false;$('access').hidden=v.role!=='owner';$('importBtn').hidden=v.role!=='owner';for(const a of document.querySelectorAll('[data-private-link]')){const url=v.links[a.dataset.privateLink];if(url){a.href=url;a.hidden=false;}else{a.removeAttribute('href');a.hidden=true;}}refreshLive();if(v.role==='owner')loadAccess();}catch(e){clearDashboard();$('authStatus').textContent=e.message;}}
-$('login').onsubmit=async e=>{e.preventDefault();try{await call('login',{email:$('email').value,password:$('password').value});$('password').value='';await enter();}catch(e){$('authStatus').textContent=e.message;}};
-$('signout').onclick=async()=>{try{await call('logout');}catch{}location.reload();};
-async function loadAccess(){try{const v=await call('access');$('accessList').replaceChildren();for(const x of v.users){const div=document.createElement('div');div.className='member';const name=document.createElement('b');name.textContent=x.email+' · '+x.role;div.append(name);if(x.role!=='owner'){const b=document.createElement('button');b.className='subtle';b.textContent='Revoke';b.onclick=async()=>{try{await call('revoke',{email:x.email});loadAccess();}catch(e){$('accessStatus').textContent=e.message;}};div.append(b);}$('accessList').append(div);}}catch(e){$('accessStatus').textContent=e.message;}}
-$('accessForm').onsubmit=async e=>{e.preventDefault();try{await call('grant',{email:$('newEmail').value});$('newEmail').value='';$('accessStatus').textContent='Access granted. Sign-in account must also be provisioned.';loadAccess();}catch(e){$('accessStatus').textContent=e.message;}};
-enter();
+function accessError(error) { $('accessStatus').textContent = error.message }
+function loadAccess() {
+  run('access', {}, v => {
+    $('accessList').replaceChildren()
+    for (const x of v.users) {
+      const div = document.createElement('div')
+      div.className = 'member'
+      const name = document.createElement('b')
+      name.textContent = x.email+' · '+x.role
+      div.append(name)
+      if (x.role !== 'owner') {
+        const button = document.createElement('button')
+        button.className = 'subtle'
+        button.textContent = 'Revoke'
+        button.onclick = () => run('revoke', {email:x.email}, loadAccess, accessError)
+        div.append(button)
+      }
+      $('accessList').append(div)
+    }
+  }, accessError)
+}
+$('accessForm').onsubmit = event => {
+  event.preventDefault()
+  run('grant', {email:$('newEmail').value}, () => {
+    $('newEmail').value = ''
+    $('accessStatus').textContent = 'Access granted. Sign-in account must also be provisioned.'
+    loadAccess()
+  }, accessError)
+}
+function enter() {
+  run('session', {}, v => {
+    $('auth').hidden = true
+    $('dashboard').hidden = false
+    $('access').hidden = v.role !== 'owner'
+    $('importBtn').hidden = v.role !== 'owner'
+    for (const a of document.querySelectorAll('[data-private-link]')) {
+      const url = v.links[a.dataset.privateLink]
+      if (url) { a.href = url; a.hidden = false }
+      else { a.removeAttribute('href'); a.hidden = true }
+    }
+    refreshLive()
+    if (v.role === 'owner') loadAccess()
+  }, error => lock(error.message))
+}
+$('login').onsubmit = event => {
+  event.preventDefault()
+  if (pending) return
+  const credentials = {email:$('email').value,password:$('password').value}
+  lock('Signing in…')
+  $('login').querySelector('button').disabled = true
+  run('login', credentials, () => {
+    remember('')
+    enter()
+  }, error => lock(error.message))
+}
+async function signOut() {
+  lock('Confirming sign-out…', true)
+  remember('pending')
+  const id = generation
+  retry.disabled = true
+  try {
+    await request('logout')
+    if (id !== generation) return
+    // An acknowledged POST alone does not prove the browser cookie was removed.
+    try { await request('session') }
+    catch (error) {
+      if (id !== generation) return
+      if (error.status === 401 && error.confirmed) {
+        remember('locked')
+        lock('Signed out. '+error.message)
+        return
+      }
+    }
+  } catch { /* The cookie may still be valid. Keep the dashboard locked. */ }
+  if (id === generation) lock(warning, true)
+}
+$('signout').onclick = retry.onclick = signOut
+const state = lockState()
+if (state) restoreLock(state)
+else enter()

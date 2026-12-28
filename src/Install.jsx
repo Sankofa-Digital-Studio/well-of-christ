@@ -65,6 +65,6 @@ export default function Install(){
  {!installed&&<><p><b>iPhone or iPad</b> · In Safari, tap Share, then Add to Home Screen.</p>
  <p><b>Android or desktop</b> · Choose Install app or Add to Home screen from the browser menu.</p>
  {promptEvent&&<button onClick={async()=>{await promptEvent.prompt();promptEvent=null;dialog.current.close()}}>Install now</button>}</>}
- <p>The public study downloads for offline use. Notes and bookmarks stay in this browser on this device.</p>
+ <p>The public study downloads for offline use. Only Atlas journal entries are encrypted. Lesson and weekly drafts and bookmarks are visible to others using this browser.</p>
  </dialog></>
 }

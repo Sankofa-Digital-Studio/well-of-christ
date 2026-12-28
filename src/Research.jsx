@@ -11,7 +11,10 @@ function stored(){
  try{return localStorage.getItem(slot)}catch{return undefined}
 }
 async function unlock(secret,raw){
- const record=raw?JSON.parse(raw):null
+ const record=raw===null?null:JSON.parse(raw)
+ if (raw!==null && (!record || !['salt','iv','data'].every(field=>typeof record[field]==='string' && record[field]))) {
+   throw Error('Unreadable journal')
+ }
  const salt=record?decode(record.salt):bytes(16)
  const base=await crypto.subtle.importKey('raw',utf8.encode(secret),'PBKDF2',false,['deriveKey'])
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
@@ -55,11 +58,11 @@ export default function Research({state,dayLabel,passage}){
      let next
      if(!vault){
        const password=fields.get('pass')
-       if(!raw&&password!==fields.get('confirm')){setStatus('Passphrases must match.');return}
+       if(raw===null&&password!==fields.get('confirm')){setStatus('Passphrases must match.');return}
        form.reset()
        next=await unlock(password,raw)
        if(attempt!==serial.current)return
-       if(!raw)next=await save(next,[])
+       if(raw===null)next=await save(next,[])
      }else{
        const text=fields.get('text').trim()
        if(!text){setStatus('Write a thought or question first.');return}
@@ -83,11 +86,11 @@ export default function Research({state,dayLabel,passage}){
  <label>{passage||dayLabel}<textarea required name="text" rows="6" maxLength="6000" placeholder="What do you want to remember or explore?"/></label>
  <p>Save before leaving. Atlas locks when you leave, hide this page or pause for five minutes. Unsaved text is discarded.</p>
  <div><button className="action" disabled={busy}>Save entry</button> <button type="button" onClick={lock}>Lock Atlas</button></div></>:
- <><p>{raw?'Unlock your journal to read your entries or add a question.':'Keep a journal of your questions, prayers and discoveries. Choose a passphrase to encrypt your entries in this browser.'}</p>
+ <><p>{raw!==null?'Unlock your journal to read your entries or add a question.':'Keep a journal of your questions, prayers and discoveries. Choose a passphrase to encrypt your entries in this browser.'}</p>
  <label>Passphrase<input name="pass" type="password" minLength="12" placeholder="At least 12 characters" autoComplete="off" required/></label>
- {!raw&&<label>Confirm passphrase<input name="confirm" type="password" minLength="12" autoComplete="off" required/></label>}
+ {raw===null&&<label>Confirm passphrase<input name="confirm" type="password" minLength="12" autoComplete="off" required/></label>}
  <p>Only this browser on this address can open these entries. Clearing site data or forgetting your passphrase loses access. Use sample entries during the pilot.</p>
- <button className="action" disabled={busy}>{busy?'Please wait…':raw?'Unlock Atlas':'Create private journal'}</button></>}
+ <button className="action" disabled={busy}>{busy?'Please wait…':raw!==null?'Unlock Atlas':'Create private journal'}</button></>}
  <p role="status">{status}</p>
  </form>}
  </section>

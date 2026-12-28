@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { ArrowLeft, Scroll, Feather, Check } from 'lucide-react';
 
 
+import { openSlot, isRecord, isString, saveWarning } from '../../browser-storage.js';
 import ResearchTask from '../content/research-task';
 import WordStudy from '../content/word-study';
 import Reflection from '../content/reflection';
@@ -12,30 +13,36 @@ import ApostolicGuide from '../ui/apostolic-guide';
 import CaseStudy from '../ui/case-study';
 import WellProgress from '../ui/well-progress';
 
-// --- Main Reader Component ---
+const textMap = value => isRecord(value) && Object.values(value).every(isString);
+const reflections = value => isRecord(value) && Object.values(value).every(item =>
+    isRecord(item) && ['text', 'anchor'].every(key => !(key in item) || isString(item[key])));
+
+function useDraft(key, validate) {
+    const [slot] = useState(() => openSlot(key, {}, validate));
+    const [value, setValue] = useState(slot.value);
+    const [issue, setIssue] = useState(slot.issue);
+    function save(next) {
+        setValue(next);
+        setIssue(slot.save(next));
+    }
+    return { value, save, issue };
+}
+
+function DraftStatus({ draft }) {
+    return <div role="status">
+        {saveWarning(draft.issue)}
+        {draft.issue === 'unavailable' &&
+            <button type="button" onClick={() => draft.save(draft.value)}>Retry save</button>}
+    </div>;
+}
 
 const LessonReader = ({ lesson, onBack }) => {
-    const [userNotes, setUserNotes] = useState({});
-    const [userReflections, setUserReflections] = useState({});
-    const [userResearch, setUserResearch] = useState({});
-
-
-
-    // Persistence Logic
-    useEffect(() => {
-        const load = (key, setter) => { 
-            const data = localStorage.getItem(key); 
-            if (data) setter(JSON.parse(data)); 
-        };
-        load('wcm_notes', setUserNotes);
-        load('wcm_reflections', setUserReflections);
-        load('wcm_research', setUserResearch);
-    }, []);
-
-    const save = (key, data, setter) => { 
-        setter(data); 
-        localStorage.setItem(key, JSON.stringify(data)); 
-    };
+    const notes = useDraft('wcm_notes', textMap);
+    const reflectionsDraft = useDraft('wcm_reflections', reflections);
+    const research = useDraft('wcm_research', textMap);
+    const userNotes = notes.value;
+    const userReflections = reflectionsDraft.value;
+    const userResearch = research.value;
 
     const calculateProgress = () => {
         let total = 0, completed = 0;
@@ -62,6 +69,8 @@ const LessonReader = ({ lesson, onBack }) => {
                 <WellProgress percentage={calculateProgress()} />
                 <div className="manualPath"><a href="#map">Trace my week on the map</a><a href="#research">Open Atlas</a></div>
                 <p className="muted">Lesson exercises save in this browser without a lock. Use Atlas for private thoughts.</p>
+                <DraftStatus draft={research} />
+                <DraftStatus draft={reflectionsDraft} />
                 {lesson.content.map((block, i) => {
                     switch (block.type) {
                         case 'header': 
@@ -89,7 +98,7 @@ const LessonReader = ({ lesson, onBack }) => {
                                 key={i} 
                                 {...block} 
                                 savedData={userResearch[block.id]} 
-                                onSave={(id, val) => save('wcm_research', { ...userResearch, [id]: val }, setUserResearch)} 
+                                onSave={(id, val) => research.save({ ...userResearch, [id]: val })}
                             />;
                         
                         case 'word-study': 
@@ -100,7 +109,7 @@ const LessonReader = ({ lesson, onBack }) => {
                                 key={i} 
                                 {...block} 
                                 savedData={userReflections[block.id]} 
-                                onSave={(id, val) => save('wcm_reflections', { ...userReflections, [id]: val }, setUserReflections)} 
+                                onSave={(id, val) => reflectionsDraft.save({ ...userReflections, [id]: val })}
                             />;
                         
                         case 'apostolic-guide': 
@@ -145,10 +154,12 @@ const LessonReader = ({ lesson, onBack }) => {
                     </div>
                     <textarea 
                         className="w-full bg-slate-50 dark:bg-black/30 border border-slate-200 dark:border-slate-800 rounded-xl p-4 text-slate-600 dark:text-slate-400 focus:border-gold-500 focus:outline-none min-h-[100px] font-mono text-sm"
+                        aria-label="Lesson draft"
                         placeholder="What would you like to revisit?"
                         value={userNotes[lesson.id] || ''}
-                        onChange={(e) => save('wcm_notes', { ...userNotes, [lesson.id]: e.target.value }, setUserNotes)}
+                        onChange={(e) => notes.save({ ...userNotes, [lesson.id]: e.target.value })}
                     />
+                    <DraftStatus draft={notes} />
                 </div>
 
                 <button 
