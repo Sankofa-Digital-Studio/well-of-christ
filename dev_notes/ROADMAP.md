@@ -1,17 +1,27 @@
-# Public Kingsmen roadmap
+# Well of Christ release board
 
-Owner clarification supersedes the earlier Python integration proposal. Enhance the original devotional HTML as the public experience; preserve the private Living Word v9.2 separately. Do not integrate its Python service into the public app.
+[Live issue states](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues?q=is%3Aissue) · [Checks](https://github.com/Sankofa-Digital-Studio/well-of-christ/actions) · [Runbook](DEVELOPMENT_GUIDE.md) · [Manual](../docs/USER_GUIDE.md)
 
-| ID | Priority | Acceptance criteria | State |
-|---|---|---|---|
-| WCM-01 | P0 | Canonical docs, governance, original public theme corpus projection, no private messages or identity data | Implemented on PR #3; previous baseline CI passed |
-| WCM-02 | P0 | Verify actual desktop/mobile, keyboard controls, search, pagination, bounded readers and storage; correct failures | Open |
-| WCM-03 | P0 | Confirm public data boundary, local storage notices, no remote collection; private encryption/recovery tracked separately | Partial |
-| WCM-04 | P1 | Static hosted preview, root Kingsmen entry and preserved ministry manual; no Python dependency | Static entry implemented; hosted verification open |
-| WCM-05 | P1 | Document source ingestion, deduplication and rights checks | Well source adaptation added; rights review open |
-| WCM-06 | P1 | Public editorial provenance and relationship labels; private theological version control remains private | Partial |
-| WCM-07 | P1 | Verify weekly reflections, golden thread, Well journey, map, reference practice, studio, bookmarks | Implemented; browser verification pending |
-| WCM-08 | P2 | Licensed Bible text only where permitted, complete language support, offline caching with tests | Open |
-| WCM-09 | P0 | Verify actual CI, community profile, rights decision and release gates | Open |
+The public Kingsmen study and the private Living Word edition remain separate. WCM-01 established the public projection and contributor guidance. Use this board to plan milestones and the linked issues to record completion and evidence.
 
-Seven-phase Hourglass: discover source lineage; define public/private boundary; analyse privacy and duplicate work; design static experience; implement; verify CI/UAT; operate with documented release and rollback. No spiritual maturity scoring. The internal governance checklist has seven of eight controls (87.5%); GitHub community profile is independently verified only after merge. Licence grant remains pending.
+## v1.2.1 · Shared devices and reliable study
+
+| Epic | Verified scope | Evidence and remaining work |
+| --- | --- | --- |
+| [#4 Responsive study](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/4) | Desktop and phone-sized navigation, keyboard, bounded reading and drafts | [Browser checks](../tests/playwright). Keep physical runs separate. |
+| [#6 Public hosting](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/6) | Static root and existing ministry.html on the corrective preview | Verify public assets again at each promotion. |
+| [#9 Study tools](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/9) | Week switching, Saturday summary, filters, map, bookmarks, practice and card download | [Study checks](../tests/playwright/study-tools.spec.mjs) and [Cypress](../cypress/e2e/study.cy.js). |
+| [#5 Storage boundaries](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/5) | Encrypted Atlas, readable weekly and lesson drafts, failed saves, handoff and private cache exclusions | [Build checks](../tests/storage-boundaries.test.mjs) and [upgrade rehearsal](../tests/upgrade-rollback.mjs). Track reset and export limits. |
+
+[Corrective baseline CI](https://github.com/Sankofa-Digital-Studio/well-of-christ/actions/runs/52381352742) covers 396cbed. For release results check the exact new SHA in Actions. Desktop and phone-sized Chromium use synthetic data.
+
+## v1.3.0 · Proposed next milestone
+
+| Priority | Epic and status | Exit evidence |
+| --- | --- | --- |
+| P0 | [#11 Release controls](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/11) · open | Record branch protection and review enforcement, community health, licence decision, hosted rollback procedure and deployment IDs. |
+| P1 | [#7 Source provenance](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/7) · needs owner review | Approved source inventory, rights, private hashes, locators, revisions and duplicate review. |
+| P1 | [#8 Study evidence](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/8) · partial | Verify editorial titles, dates and relationship labels against approved sources. |
+| P2 | [#10 Language and offline access](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/10) · partial | Review English and Sesotho coverage, translation rights and accessible installation. |
+
+Run physical Android Chrome and iPhone Safari checks last. Record OS and browser versions, install, offline restart, reconnection, update and keyboard results with sample data. Do not record device results from browser emulation. No spiritual maturity scoring or unapproved text ingestion.

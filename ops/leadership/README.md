@@ -10,3 +10,7 @@ Additive integration into the existing Vite application:
 - The PWA shortcut is not a native widget. Do not install unreviewed APKs or claim a native widget is installed.
 - Preview can be safely built with no environment variables and no data; API fails closed. Test actual RLS, verified and unverified users, owner/leader access, revoked sessions, duplicate/edited response reconciliation, backup, mobile devices before production.
 - No production promotion, configured storage, live sync, or widget deployment is represented by this source.
+
+## Shared-device checks for v1.2.1
+
+Keep the device until sign-out is confirmed. After a network error, reconnect and use **Retry sign-out**. A locked view protects the screen while a server session may still exist. Verify expiry, delayed responses, another open tab and retry with simulated identities in tests/playwright/handoff.spec.mjs. Public hosting checks stop at the static sign-in screen and method rejection. Record live identity, RLS and sync acceptance separately in an authorised isolated environment.

@@ -1,10 +1,12 @@
 # Well of Christ | Kingsmen
 
+[Open Well of Christ](https://well-of-christ.vercel.app/) · [Illustrated user manual](docs/USER_GUIDE.md) · [v1.2.1](docs/v1.2.1.md) · [Release board](dev_notes/ROADMAP.md) · [Fork and contribute](CONTRIBUTING.md)
+
 Kingsmen is the public devotional and connected study edition, derived from `kingsmen_devotional_study_neural_theme_network.html`. The existing Kingdom Manual remains at `ministry.html`. Living Word v9.2 is a separate private Python/SQLite edition and is not part of the public build.
 
 ## Run
 
-Node.js 22 and npm:
+Use Node.js 22 and npm.
 ```sh
 npm ci
 npm run dev
@@ -19,7 +21,7 @@ Architecture of the Well guided journey (four zones, four movements and a final 
 
 If a save warning appears, copy the unsaved text somewhere safe before leaving. When storage is available again, use Retry save for a lesson or Save draft for the week. A damaged or changed record is preserved. Avoid clearing site data, which can permanently remove the journal.
 
-The public dataset is a restricted projection of the original HTML: 23 themes, 184 Scripture-reference records and 94 evidenced links. No raw group messages, member names, activity analytics or Bible quotation text. Inferred theme titles are marked. Public-facing review of content rights remains required.
+The public dataset projects only these records from the original HTML. 23 themes, 184 Scripture-reference records and 94 evidenced links. No raw group messages, member names, activity analytics or Bible quotation text. Inferred theme titles are marked. Public-facing review of content rights remains required.
 
 ## Documentation
 
@@ -29,7 +31,7 @@ The public dataset is a restricted projection of the original HTML: 23 themes, 1
 - [Roadmap](dev_notes/ROADMAP.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
 
-Run `node --test tests/kingsmen-data.test.mjs`, `npm run lint` and `npm run build`. Licence remains pending owner approval.
+Follow the full checks below and the [release runbook](dev_notes/DEVELOPMENT_GUIDE.md). Licence remains pending owner approval.
 
 ## Leadership Companion
 

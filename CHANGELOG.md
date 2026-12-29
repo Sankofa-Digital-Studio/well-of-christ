@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Recover interrupted draft saves and preserve damaged or newer records.
+- Protect shared Leadership screens across sign-out, expiry and late responses.
+- Keep private responses out of the offline study cache.
+- Add the [illustrated user manual](docs/USER_GUIDE.md), [fork instructions](CONTRIBUTING.md) and [release notes](docs/v1.2.1.md).
+
 ## 1.2.0
 
 - Follow the 2026 theme through 23 Kingsmen studies. Explore shared verses, motifs and books on the map.

@@ -12,3 +12,4 @@ title: "Feature: "
 ## Privacy, accessibility and content rights impact
 
 Search existing issues before submitting.
+Link the relevant release board epic. Describe offline behaviour and what remains visible on a shared browser after sign-out.

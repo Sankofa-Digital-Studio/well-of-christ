@@ -1,0 +1,55 @@
+name: Publish verified v1.2.1
+on:
+  workflow_run:
+    workflows: ["Quality gates"]
+    types: [completed]
+    branches: [main]
+permissions: {}
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_commit.message == 'Release v1.2.1 | Verify study tools, document recovery and align release metadata'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REV: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Verify all promoted branches and publish this patch once
+        shell: bash
+        run: |
+          set -euo pipefail
+          for branch in dev preview main; do
+            test "$(gh api "repos/$GH_REPO/branches/$branch" --jq .commit.sha)" = "$REV"
+          done
+          gh api "repos/$GH_REPO/contents/docs/v1.2.1.md?ref=$REV" --jq .content | base64 -d > notes.md
+          test -s notes.md
+          tag=v1.2.1
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$REV" --title 'Well of Christ v1.2.1' --notes-file notes.md
+          fi
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$REV"
+      - name: Group existing issues without replacing assigned milestones
+        shell: bash
+        run: |
+          set -euo pipefail
+          for title in v1.2.1 v1.3.0; do
+            number=$(gh api "repos/$GH_REPO/milestones?state=all&per_page=100" --paginate --jq ".[] | select(.title == \"$title\") | .number")
+            if [ -z "$number" ]; then
+              number=$(gh api "repos/$GH_REPO/milestones" -f title="$title" --jq .number)
+            fi
+            issues='4 6 9'
+            if [ "$title" = v1.3.0 ]; then issues='5 7 8 10 11'; fi
+            for issue in $issues; do
+              url="repos/$GH_REPO/issues/$issue"
+              if [ "$(gh api "$url" --jq '.milestone == null')" = true ]; then
+                gh api -X PATCH "$url" -F milestone="$number" --silent
+              fi
+            done
+          done

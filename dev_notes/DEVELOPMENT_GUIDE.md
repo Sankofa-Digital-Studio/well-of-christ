@@ -1,17 +1,42 @@
-# Development guide
+# Build, verify and release
 
-## Two editions, separate boundaries
+Use [fork setup](../CONTRIBUTING.md), the [board](ROADMAP.md), [content rules](CONTENT_GUIDE.md) and [illustrated manual](../docs/USER_GUIDE.md). Earlier UI decisions are in the [archive](archive/README.md).
 
-The public Kingsmen experience uses Vite as a build tool, vanilla HTML/CSS/JS in `src/kingsmen/`, and a public-safe JSON dataset. The original React Kingdom Manual remains at `ministry.html`; its existing components and content are preserved. Both are static build entries. No Python or SQLite is required for the public repository. The private Living Word v9.2 remains a separate local application, with private data and independent release history.
+## What runs where
 
-## Build and tests
+| Surface | Implementation | Data boundary |
+| --- | --- | --- |
+| Public study | index.html, src/ReadingRoom.jsx, src/kingsmen/app.js, study-data.json and well-guide.json | Public theme metadata. Weekly work and bookmarks are readable in one browser profile. |
+| Bible Manual and legacy ministry.html | React components, src/data/manual-data.js | Lesson exercises stay unencrypted. Neither sign-out nor locking Atlas removes them. |
+| Personal Atlas | src/Research.jsx, #research | Encrypted in the current browser and origin. No account recovery or cross-device sync. |
+| Offline study | vite.config.js and src/study-sw.js | Generated public asset list. Never add the API, Leadership or private records. |
+| Leadership | public/leadership/ and api/woc-leadership.js | [Separate server configuration](../ops/leadership/README.md). No credentials for a public build. |
 
-Use Node 22, `npm ci`, `npm run dev`, `npm run lint`, `npm run build` and `node --test tests/kingsmen-data.test.mjs`. Vite emits static files to dist. A build is not evidence of browser usability; verify desktop/mobile layouts, navigation, filters, local persistence and keyboard interaction.
+Keep Living Word, private Python/SQLite data, exports and unlicensed sources outside the public edition. Preview and production have separate browser storage.
 
-## Canonical ownership
+## Reproduce the checks
 
-`index.html` is the Kingsmen entry; `src/kingsmen/app.js` controls views, `style.css` owns the public design system, `study-data.json` holds the public reference projection; `well-guide.json` owns source-derived guide metadata, and `well.js` renders the guided journey using canonical theme IDs. `ministry.html` and the existing React src components retain the manual. Do not add archived HTML snapshots, private DBs or duplicate docs. LocalStorage is device-only, plaintext and not a backup. No automatic upload or sync. Avoid entering sensitive personal information.
+Use Node 22 and the committed npm lockfile. Start interactive work with `npm run dev`. Run the following in a clean checkout. The browser suites use loopback servers, isolated storage and synthetic records.
 
-## Quality gates
+```sh
+npm ci
+node --check src/kingsmen/app.js
+npm run lint
+npm test
+npm run build
+npm run test:assets
+npx playwright install chromium
+npm run test:e2e
+npx cypress install
+npm run test:cypress
+```
 
-CI runs dataset tests, syntax, React lint and Vite build. Do not suppress failures. Use reviewable PRs, verify deployed output before release, and keep independent private edition changes out of this public repo.
+For upgrade and rollback, build the previous tagged version in a separate worktree. Keep both dist directories. With the new checkout active, run `node tests/upgrade-rollback.mjs ../previous/dist dist`. The two workers must have different cache keys. The test swaps the two builds on one loopback origin and checks synthetic drafts, encrypted entries, offline reload and an unrelated cache in both directions.
+
+## Promote and recover
+
+1. Review the complete diff, version pair, public dataset, worker list and branch heads. Keep independent changes. Use a reviewed topic branch and require the existing quality gates.
+2. Fast-forward dev, then preview. Verify CI and the matching deployment SHA at each stage. Check the root, ministry.html, public manifest, worker and Leadership sign-in page. A bare GET to the Leadership API should reject the method with 405 and private, no-store. Never fetch directory data.
+3. After approval, advance main to that same commit. Verify the production deployment and public alias. Compare the release tag, GitHub release and all branch SHAs. Save checks and limitations in the [release epic](https://github.com/Sankofa-Digital-Studio/well-of-christ/issues/11).
+4. On regression, stop promotion. With owner approval restore the last verified Vercel deployment and prepare a reviewed revert through the same branches. Retest offline upgrades. Never move a published tag, reset shared history or clear user storage.
+5. Record real Android Chrome and iPhone Safari checks last. Use disposable profiles and sample entries. Capture browser and OS versions, install, warm and cold offline launches, reconnect, keyboard, Atlas lock, interrupted save, update and sign-out results. Redact screenshots. Record unknowns separately.
