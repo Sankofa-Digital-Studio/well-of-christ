@@ -11,7 +11,7 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.head_commit.message == 'Release v1.2.1 | Verify study tools, document recovery and align release metadata'
+      github.event.workflow_run.head_commit.message == 'Release v1.2.1 | Finalize the study board and retire the integrated branch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -28,6 +28,7 @@ jobs:
           for branch in dev preview main; do
             test "$(gh api "repos/$GH_REPO/branches/$branch" --jq .commit.sha)" = "$REV"
           done
+          test "$(gh api "repos/$GH_REPO/commits/$REV" --jq '.parents[0].sha')" = '38e37db5f7ba9c90d3213952f628f1a16f5050f5'
           gh api "repos/$GH_REPO/contents/docs/v1.2.1.md?ref=$REV" --jq .content | base64 -d > notes.md
           test -s notes.md
           tag=v1.2.1
@@ -45,7 +46,7 @@ jobs:
               number=$(gh api "repos/$GH_REPO/milestones" -f title="$title" --jq .number)
             fi
             issues='4 6 9'
-            if [ "$title" = v1.3.0 ]; then issues='5 7 8 10 11'; fi
+            if [ "$title" = v1.3.0 ]; then issues='5 7 8 10 11 16'; fi
             for issue in $issues; do
               url="repos/$GH_REPO/issues/$issue"
               if [ "$(gh api "$url" --jq '.milestone == null')" = true ]; then
@@ -53,3 +54,28 @@ jobs:
               fi
             done
           done
+          # Close the patch milestone only if nothing in it is still open.
+          patch=$(gh api "repos/$GH_REPO/milestones?state=open&per_page=100" --paginate --jq '.[] | select(.title == "v1.2.1" and .open_issues == 0) | .number')
+          if [ -n "$patch" ]; then
+            gh api -X PATCH "repos/$GH_REPO/milestones/$patch" -f state=closed --silent
+          fi
+      - name: Retire only the reviewed integration tip after promotion
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=integration/wcm-v1.2-storage-fix
+          tip=38e37db5f7ba9c90d3213952f628f1a16f5050f5
+          for name in dev preview main; do
+            test "$(gh api "repos/$GH_REPO/branches/$name" --jq .commit.sha)" = "$REV"
+          done
+          gh auth setup-git
+          repo="https://github.com/$GH_REPO.git"
+          ref="refs/heads/$branch"
+          current=$(git ls-remote --heads "$repo" "$ref")
+          if [ -n "$current" ]; then
+            test "$(cut -f1 <<< "$current")" = "$tip"
+            git init -q
+            git push --force-with-lease="$ref:$tip" "$repo" ":$ref"
+          fi
+          remaining=$(git ls-remote --heads "$repo" "$ref")
+          test -z "$remaining"
